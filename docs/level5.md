@@ -1,129 +1,131 @@
+**English** | [日本語](level5_ja.md)
+
 # Level5
 ![image](../assets/level5.png)
 
-## ルーティングテーブル
-Level5では、ホストに**Routes**という欄が追加されている。これは**ルーティングテーブル**(経路表)と呼ばれ、「どの宛先のパケットを、どこに渡すか」を記録したもの。
+## Routing tables
+In Level5, hosts get a new **Routes** field. This is the **routing table**, which records "which destination's packets to hand to whom".
 
-NetPracticeでは各行を以下の形式で設定する。
+In NetPractice each line is written as:
 ```
-宛先ネットワーク => ゲートウェイ(ネクストホップ)
+destination network => gateway (next hop)
 ```
 
-- **宛先ネットワーク**：どのネットワーク宛てのパケットに適用するか。`163.138.192.0/18`のように**ネットワークアドレス/CIDR**で書く。
-- **ゲートウェイ**(**ネクストホップ**)：そのパケットを次に渡す相手のIPアドレス。通常は**ルータのインタフェースのIPアドレス**を指定する。
+- **Destination network**: which network's packets the line applies to. Written as **network address/CIDR**, like `163.138.192.0/18`.
+- **Gateway** (**next hop**): the IP address to hand the packet to next. Usually **the IP address of a router interface**.
 
-### 同じネットワーク宛ての通信と異なるネットワーク宛ての通信
-ホストはパケットを送るとき、宛先が**自分と同じネットワーク**かどうかをサブネットマスクで判断する。
-- **同じネットワーク宛て**：ルーティングテーブルを使わず、宛先に**直接**届ける(Level1〜4はこれ)。
-- **異なるネットワーク宛て**：ルーティングテーブルを見て、宛先に合う行の**ゲートウェイ**にパケットを渡す。ゲートウェイ(ルータ)が代わりに宛先まで中継してくれる。
+### Traffic to the same network vs. another network
+When a host sends a packet, it uses the subnet mask to decide whether the destination is in **its own network**.
+- **Same network**: deliver **directly**, without the routing table (this is what Levels 1–4 did).
+- **Another network**: look up the routing table and hand the packet to the **gateway** of the matching line. The gateway (router) relays it to the destination.
 
-### ゲートウェイの条件
-ゲートウェイには**自分と同じネットワークにあるIPアドレス**しか指定できない。
-ゲートウェイにパケットを渡すこと自体は「同じネットワーク内の直接の通信」で行うため、直接届かない相手をゲートウェイにしても意味がない。
-つまり、ゲートウェイには**自分と繋がっている側のルータのインタフェースのIPアドレス**を指定する。ルータの反対側のインタフェースのIPを指定しても届かない。
+### Conditions for a gateway
+Only **an IP address in the host's own network** can be used as a gateway.
+Handing a packet to the gateway is itself "direct communication inside the same network", so a gateway the host can't reach directly is useless.
+In other words, the gateway must be **the IP address of the router interface on the host's side**. The IP of the interface on the other side of the router won't work.
 
-### デフォルトルート
-宛先に`default`を指定した行を**デフォルトルート**という。`0.0.0.0/0`と書いても同じ意味。
-/0はネットワーク部が0ビット、つまり**全ての宛先**に一致するので、「他のどの行にも当てはまらない宛先は全てこのゲートウェイに渡す」という意味になる。
-このときのゲートウェイを**デフォルトゲートウェイ**という。
+### Default route
+A line with `default` as the destination is the **default route**. `0.0.0.0/0` means the same.
+/0 has a 0-bit network part, so it matches **every destination**: "hand every destination that matches no other line to this gateway".
+That gateway is called the **default gateway**.
 
-出口となるルータが1つしかないネットワークでは、デフォルトルートを1行設定するだけで全ての宛先に対応できる。
+In a network with only one exit router, one default route line covers every destination.
 
-## 解説
-### 構成を確認する
+## Explanation
+### Check the setup
 ```
 Machine A ── (R1) The Mighty Router (R2) ── Machine B
 ```
-Machine AとMachine Bはルータの**別々のインタフェース**に繋がっているので、**別々のネットワーク**に属する。
-そのため、AとBが通信する(Goal 3)には**ルータを経由**する必要があり、各ホストにルートの設定が必要になる。
+Machine A and Machine B are connected to **different interfaces** of the router, so they belong to **different networks**.
+So for A and B to communicate (Goal 3), traffic must **go through the router**, and each host needs a route.
 
 | interface | IP | Mask |
 | --- | --- | --- |
-| A1 | **?**(編集可) | **?**(編集可) |
-| B1 | **?**(編集可) | **?**(編集可) |
-| R1 | 87.98.173.126 (固定) | 255.255.255.128 (/25) (固定) |
-| R2 | 163.138.213.254 (固定) | 255.255.192.0 (/18) (固定) |
+| A1 | **?** (editable) | **?** (editable) |
+| B1 | **?** (editable) | **?** (editable) |
+| R1 | 87.98.173.126 (fixed) | 255.255.255.128 (/25) (fixed) |
+| R2 | 163.138.213.254 (fixed) | 255.255.192.0 (/18) (fixed) |
 
-| host | 宛先 | ゲートウェイ |
+| host | Destination | Gateway |
 | --- | --- | --- |
-| A | **?**(編集可) | **?**(編集可) |
-| B | default (固定) | **?**(編集可) |
+| A | **?** (editable) | **?** (editable) |
+| B | default (fixed) | **?** (editable) |
 
-ルータの設定は全て固定で、ルータにはルートの設定欄がない。
-ルータは自分のインタフェースが繋がっているネットワーク(**直接接続されたネットワーク**)への経路を最初から知っているので、R1側とR2側の間の中継はルートを設定しなくても行える。
+All router settings are fixed, and the router has no route field.
+A router knows from the start the networks its interfaces are connected to (**directly connected networks**), so it relays between the R1 side and the R2 side without any route.
 
-### Machine A(R1側)
-**① A1をR1と同じネットワークにする**
+### Machine A (R1 side)
+**① Put A1 in the same network as R1**
 
-R1は/25なので、ブロックサイズは256 - 128 = 128。R1の最終オクテット126は**0〜127**の区間に含まれる。
+R1 is /25, so the block size is 256 - 128 = 128. R1's last octet, 126, falls in **0–127**.
 
-- ネットワークアドレス：87.98.173.**0**
-- ブロードキャストアドレス：87.98.173.**127**
-- 使用可能なホストアドレス：87.98.173.**1** 〜 87.98.173.**126**
+- Network address: 87.98.173.**0**
+- Broadcast address: 87.98.173.**127**
+- Usable host addresses: 87.98.173.**1** to 87.98.173.**126**
 
-A1のマスクを**255.255.255.128**にし、R1(.126)と重複しないアドレスを選ぶ。
+Set A1's mask to **255.255.255.128** and pick an address that doesn't overlap with R1 (.126).
 
-**② Aのルートを設定する**
+**② Set A's route**
 
-Aから見て、R1以外の宛先(R2やMachine B)は全て別のネットワークにあり、出口はR1しかない。
-そのため、**デフォルトルートのゲートウェイをR1**にする。
+From A, every destination other than R1 (R2, Machine B) is in another network, and the only exit is R1.
+So make **R1 the gateway of the default route**.
 
 ```
 default => 87.98.173.126
 ```
 
-### Machine B(R2側)
-**① B1をR2と同じネットワークにする**
+### Machine B (R2 side)
+**① Put B1 in the same network as R2**
 
-R2のマスク255.255.192.0(/18)は、**第3オクテット**でネットワーク部とホスト部が分かれている。
-第3オクテットのブロックサイズは256 - 192 = **64**なので、第3オクテットは0〜63, 64〜127, 128〜191, **192〜255**に区切られる。R2の第3オクテット213は**192〜255**の区間に含まれる。
+R2's mask 255.255.192.0 (/18) splits the network and host parts in the **third octet**.
+The block size in the third octet is 256 - 192 = **64**, so the third octet splits into 0–63, 64–127, 128–191 and **192–255**. R2's third octet, 213, falls in **192–255**.
 
 ```
-IPアドレス       163.138.213.254   ...10001010 . 11010101 . 11111110
-サブネットマスク 255.255.192.0     ...11111111 . 11000000 . 00000000
+IP address   163.138.213.254   ...10001010 . 11010101 . 11111110
+Subnet mask  255.255.192.0     ...11111111 . 11000000 . 00000000
 ---------------------------------------------------------------- AND
-ネットワーク     163.138.192.0     ...10001010 . 11000000 . 00000000
+Network      163.138.192.0     ...10001010 . 11000000 . 00000000
 ```
 
-- ネットワークアドレス：163.138.**192.0**
-- ブロードキャストアドレス：163.138.**255.255**
-- 使用可能なホストアドレス：163.138.**192.1** 〜 163.138.**255.254**
+- Network address: 163.138.**192.0**
+- Broadcast address: 163.138.**255.255**
+- Usable host addresses: 163.138.**192.1** to 163.138.**255.254**
 
-第4オクテットは全てホスト部なので、第3オクテットが192〜255の範囲であれば第4オクテットは自由に選べる。
-B1のマスクを**255.255.192.0(/18)**にし、R2(163.138.213.254)と重複しないアドレスを選ぶ。
+The fourth octet is entirely host part, so as long as the third octet is 192–255, the fourth octet can be anything.
+Set B1's mask to **255.255.192.0 (/18)** and pick an address that doesn't overlap with R2 (163.138.213.254).
 
-**② Bのルートを設定する**
+**② Set B's route**
 
-宛先は`default`で固定なので、**ゲートウェイをR2**にする。
+The destination is fixed to `default`, so make **R2 the gateway**.
 
 ```
 default => 163.138.213.254
 ```
 
-### 解答例
+### Example answer
 | interface | IP | Mask |
 | --- | --- | --- |
 | A1 | 87.98.173.124 | 255.255.255.128 |
 | B1 | 163.138.221.254 | /18 |
 
-| host | 宛先 | ゲートウェイ |
+| host | Destination | Gateway |
 | --- | --- | --- |
 | A | default | 87.98.173.126 |
 | B | default | 163.138.213.254 |
 
-### パケットの流れ(Goal 3：A → B)
-1. Aは宛先163.138.221.254が自分のネットワーク(87.98.173.0/25)に含まれないので、ルーティングテーブルを見る。
-2. `default`に一致するので、ゲートウェイの87.98.173.126(R1)にパケットを渡す。
-3. ルータは宛先がR2のネットワーク(163.138.192.0/18)に含まれることを知っているので、R2からBに届ける。
-4. Bからの返事も同様に、Bの`default`のゲートウェイ163.138.213.254(R2)を経由してAに戻る。
+### Packet flow (Goal 3: A → B)
+1. The destination 163.138.221.254 is not in A's network (87.98.173.0/25), so A looks up its routing table.
+2. It matches `default`, so A hands the packet to the gateway 87.98.173.126 (R1).
+3. The router knows the destination is in R2's network (163.138.192.0/18), so it delivers it to B through R2.
+4. B's reply goes back to A the same way, through the gateway of B's `default`, 163.138.213.254 (R2).
 
-**行き**(A → B)と**帰り**(B → A)の両方の経路が必要な点に注意。帰りの経路がないと「No reverse way」になる。
+Note that both the **outbound** (A → B) and **return** (B → A) paths are needed. Without a return path you get "No reverse way".
 
-### ポイントまとめ
-- **ルーティングテーブル**は「宛先ネットワーク => ゲートウェイ」の組で、異なるネットワーク宛てのパケットの渡し先を決める。
-- ゲートウェイには**自分と同じネットワークにある**ルータのインタフェースのIPアドレスを指定する。
-- `default`(`0.0.0.0/0`)は**全ての宛先**に一致する**デフォルトルート**。出口が1つならこれだけで足りる。
-- 通信には**行きと帰りの両方の経路**が必要。
-- マスクが第3オクテット以前で区切れる場合(/18など)も、**そのオクテットでブロックサイズを計算**すればよい。
+### Key points
+- A **routing table** is a set of "destination network => gateway" pairs that decides where to hand packets for other networks.
+- The gateway must be the IP address of a router interface **in the host's own network**.
+- `default` (`0.0.0.0/0`) is the **default route**, matching **every destination**. If there's only one exit, it's all you need.
+- Communication needs **both the outbound and the return path**.
+- When the mask splits in an earlier octet (e.g. /18), just **compute the block size in that octet**.
 
-関連：[Level4](level4.md)、[TCP/IP(インターネット層)](internet.md)
+Related: [Level4](level4.md), [TCP/IP (Internet layer)](internet.md)

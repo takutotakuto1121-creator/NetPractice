@@ -1,74 +1,76 @@
-# ネットワーク初歩
-## コンピュータネットワーク
-**コンピュータネットワーク**とは、コンピュータ同士のつながりのことで、互いにデータの送受信を行う。
-### メリット
-- データやリソースの共有が可能になる。
-- 遠距離でも、多数に対してでも、素早く低コストで情報を発信・受信できる。
+**English** | [日本語](network_basics_ja.md)
 
-## LANとWAN
-- **LAN**(Local Area Network)とは、建物内、敷地内などの狭い範囲のネットワーク。自前で構築する。
-- **WAN**(Wide Area Network)とは、地理的に離れたLANとLANを結びつけることで構築する広い範囲のネットワーク。**電気通信事業者**(**キャリア**)がサービスを提供する。
+# Network Basics
+## Computer networks
+A **computer network** is a set of connected computers that send and receive data to and from each other.
+### Benefits
+- Data and resources can be shared.
+- Information can be sent and received quickly and cheaply, over long distances and to many people.
 
-## インターネット
-**インターネット**は、**プロバイダ**(**ISP: Internet Service Provider**)と呼ばれる通信事業者を介して構築される世界規模のネットワーク。
-世界中のネットワークを**TCP/IP**という技術で相互接続している。
-WANの一種である。
+## LAN and WAN
+- A **LAN** (Local Area Network) is a network covering a small area such as a building or a campus. You build it yourself.
+- A **WAN** (Wide Area Network) is a wide-area network built by connecting geographically separated LANs. The service is provided by **telecommunications carriers**.
 
-インターネットの技術(TCP/IP)を用いて作られた社内ネットワークを**イントラネット**という。使用を限定されたアプリケーションや情報を共有することが可能。
-複数のイントラネットを結んだものを**エクストラネット**という。
+## The Internet
+The **Internet** is a worldwide network built through carriers called **ISPs** (**Internet Service Providers**).
+It interconnects networks all over the world using a technology called **TCP/IP**.
+It is a kind of WAN.
 
-## サーバとクライアント
-- ある機能を持ったソフトウェアのことを**アプリケーション**という。
-- 自身が保有するアプリケーションのサービスを他に提供するコンピュータを**サーバー**という。
-- 他が所有するアプリケーションのサービスを利用する側のコンピュータを**クライアント**という。
+A company network built with Internet technology (TCP/IP) is called an **intranet**. It lets people share applications and information whose use is restricted.
+Several intranets connected together are called an **extranet**.
 
-## ネットワークユーザアプリケーション
-ネットワークを利用したアプリケーションを**ネットワークユーザアプリケーション**という。
+## Servers and clients
+- Software that provides a certain function is called an **application**.
+- A computer that provides the services of its own applications to others is called a **server**.
+- A computer that uses the services of applications owned by others is called a **client**.
 
-その中でも、ユーザの実行やあらかじめ設定されたタイミングで自動実行&終了するものを**バッチアプリケーション**という。
-クライアントとサーバ間でデータ通信が発生するものを**インタラクティブアプリケーション**という。
-クライアントとクライアント間でデータ通信が発生するものを**リアルタイムアプリケーション**という。
+## Network user applications
+Applications that use the network are called **network user applications**.
 
-## データが送られる仕組み
-コンピュータはどんな情報も**2進数**データに変換して扱う。2進数データは**バイナリデータ**ともいう。
-2進数データを送信する際は**電気信号**に変換する。
-人間にわかる情報→2進数データ→電気信号→2進数データ→人間にわかる情報という順番で伝達されていく。
+Among them, those that run and finish automatically when the user starts them or at a preset time are called **batch applications**.
+Those in which data is exchanged between a client and a server are called **interactive applications**.
+Those in which data is exchanged between clients are called **real-time applications**.
 
-ある情報を2進数データに変換することを**符号化**(**エンコード**)、逆に戻すことを**復号化**(**デコード**)という。世に存在する様々な文字に対して1つずつ対応する番号をつけたものを**文字コード**という。EUC, Shift_US, Unicodeなど、文字コードには様々な形式が存在する。
+## How data is sent
+Computers convert any information into **binary** data. Binary data is also simply called **binary data**.
+To send binary data, it is converted into **electrical signals**.
+Information travels in this order: human-readable information → binary data → electrical signals → binary data → human-readable information.
 
-送信側で設定された文字コードと、受信側で設定された文字コードが食い違っていると、受信側で復号化に失敗して、**文字化け**が起きてしまう。
+Converting information into binary data is called **encoding**, and converting it back is called **decoding**. A table that assigns a number to each character in the world is called a **character encoding**. There are many character encodings, such as EUC, Shift_JIS and Unicode.
 
-バイナリデータを送信する際は、**0 = 電気OFF**, **1 = 電気ON**に見立てた電気信号へと変換される。受信側も電気信号が到着するとバイナリデータに変換してコンピュータ内で扱えるようにする。
+If the character encoding set on the sender differs from the one set on the receiver, decoding fails on the receiving side and the text becomes garbled (**mojibake**).
 
-## 帯域幅
-1秒間にどれだけの情報を送ることができるかを表す言葉を、**帯域幅**(**bandwidth**)という。
-帯域幅の広さに比例して1秒間に送ることのできるデータ量が増えるため、**通信速度と同じ**意味合いで使われるようになり、一般に1秒間に何bit送ることができるかを表す**bps**(**bits per second**)という単位が使用される。
+When binary data is sent, it is converted into an electrical signal where **0 = power OFF** and **1 = power ON**. When the electrical signal arrives, the receiver converts it back into binary data so the computer can handle it.
 
-## 通信障害
-大量データ通信などが原因でネットワークが混雑し、データ通信が困難になることを**輻輳**(**ふくそう**)という。信号は想定より早くor遅く宛先に到着することがあり、これを**ジッタ**(**jitter: イライラの意味**)という。ジッタはデータの変質・劣化を引き起こし、音声や映像の乱れなどを引き起こす。
+## Bandwidth
+The amount of information that can be sent in one second is called **bandwidth**.
+Since the amount of data that can be sent per second grows with the bandwidth, the word came to be used **in the same sense as communication speed**. The unit is usually **bps** (**bits per second**), the number of bits that can be sent per second.
 
-## ノードとリンク
-**ノード**はネットワークにおける機器のこと。コンピュータ、プリント、ルータなど。**リンク**はノードとノードの間のデータの通り道のこと。ケーブルや電話など。
+## Communication problems
+When the network becomes crowded, for example by large data transfers, and communication becomes difficult, this is called **congestion**. Signals may arrive at the destination earlier or later than expected; this is called **jitter**. Jitter degrades data and causes, for example, broken audio and video.
 
-## トポロジ
-**トポロジ**は、ノードの繋ぎ方のこと。コストを抑えたい、耐障害性を強めたいなどの用途に合わせてどのトポロジを選ぶべきかは変わる。
+## Nodes and links
+A **node** is a device on the network: a computer, a printer, a router, etc. A **link** is the path data takes between two nodes: a cable, a telephone line, etc.
+
+## Topology
+A **topology** is the way nodes are connected. Which topology to choose depends on the purpose, such as keeping costs down or improving fault tolerance.
 
 ![image](../assets/topology.png)
-画像は[こちら](http://www.kogures.com/hitoshi/webtext/nw-lan-topology/index.html)より引用。
+Image taken from [here](http://www.kogures.com/hitoshi/webtext/nw-lan-topology/index.html).
 
-### バス型トポロジ
-**バス**と呼ばれる一本の**同軸ケーブル**に複数のノードを接続するトポロジを**バス型トポロジ**という。バスの終端には電気信号の反射によるノイズを防ぐため、**ターミネータ**(**終端抵抗**)が取り付けられている。一箇所でも断線すると、全体が機能しなくなり、拡張性も低いため、現在はあまり使われない。
+### Bus topology
+A topology in which several nodes are connected to a single **coaxial cable** called a **bus** is a **bus topology**. **Terminators** (**terminating resistors**) are attached to the ends of the bus to prevent noise from reflected electrical signals. A single break makes the whole network stop working, and it is hard to extend, so it is rarely used today.
 
-### スター型トポロジ
-1つの**集線装置**(**ハブ**)を中心にノードを接続するトポロジを**スター型トポロジ**(または**ハブアンドスポーク**)という。扱いやすく、対象外や拡張性に優れるため、現在のLAN構築で最も一般的に使用されるトポロジである。
+### Star topology
+A topology in which nodes are connected around a single **concentrator** (**hub**) is a **star topology** (or **hub and spoke**). It is easy to handle, fault-tolerant and easy to extend, so it is the most common topology for building LANs today.
 
-大量ノードに対応するためハブ同士を接続してスター型トポロジを拡張させることがあり、これを**拡張スター型トポロジ**という。
+To support many nodes, hubs are sometimes connected to each other to extend the star topology; this is called an **extended star topology**.
 
-### リング型トポロジ
-ノード同士を輪のように繋げたトポロジを**リング型トポロジ**という。**トークン**という信号が周回しており、これを受け取ったノードのみがデータ送信可能になる。順番に送信していくためトポロジ内でデータ競合は発生しない。
+### Ring topology
+A topology in which nodes are connected in a ring is a **ring topology**. A signal called a **token** circulates, and only the node that receives it can send data. Since nodes send in turn, no data collisions occur inside the topology.
 
-### メッシュ型トポロジ
-複数のノードを網目上に接続するトポロジを**メッシュ型トポロジ**という。全ノードをつなぐものを**フルメッシュ**、重要なノードに絞ったものを**パーシャルメッシュ**という。コストはかかるが高い**冗長性**(問題が起きても他でカバーできる状態)を持ったトポロジ。
+### Mesh topology
+A topology in which nodes are connected like a net is a **mesh topology**. Connecting all nodes is a **full mesh**; connecting only important nodes is a **partial mesh**. It is costly but has high **redundancy** (other paths can cover for a failure).
 
-## 通信の種類
-ネットワーク内でのデータ通信の方法は**ユニキャスト**(1:1)、**ブロードキャスト**(1:全て)、**マルチキャスト**(1:特定のグループ)の3つが主。
+## Types of communication
+There are three main ways to send data inside a network: **unicast** (one to one), **broadcast** (one to all) and **multicast** (one to a specific group).

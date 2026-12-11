@@ -1,59 +1,60 @@
-# OSI参照モデル
-## プロトコル
-通信におけるルールのことを**プロトコル**という。送信側と受信側で同一のプロトコルでなければ、データの疎通はうまくいかない。
+**English** | [日本語](OSI_reference_model_ja.md)
 
-## プロトコルスタック
-通信における様々なプロトコルを役割ごとにまとめたものを**プロトコルスタック**or**ネットワークアーキテクチャ**or**プロトコルスイート**と呼ぶ。
+# The OSI Reference Model
+## Protocols
+A rule for communication is called a **protocol**. Unless the sender and the receiver use the same protocol, data cannot get through.
 
-昔、各メーカは自社製品同士でしか使用できないプロトコルスタックをそれぞれ作っていた。各メーカのプロトコルスタックは互換性がなく、ネットワークを構築するいは、同一メーカのPCで揃えるしかなかった。
+## Protocol stacks
+A set of communication protocols grouped by role is called a **protocol stack**, **network architecture** or **protocol suite**.
 
-この状況を打破するために、異なる機種間でも通信できる世界標準のプロトコルスタックとして作られたのが**OSI参照モデル**。OSIは**Open System Interconnection**の略。
-**ISO**(International Organization for Standardization: 国際標準化機構)によって策定された。
+In the past, each manufacturer built its own protocol stack that only worked between its own products. These stacks were not compatible, so to build a network you had to use PCs from a single manufacturer.
 
-## OSI参照モデル
-OSI参照モデルはネットワークで必要とされる機能を**7つのレイヤ**(階層)に分割し、それぞれのレイヤで必要になるプロトコルを定義している。各レイヤはレイヤ1・レイヤ2...、あるいはL1・L2
-...と呼ばれることもある。
-レイヤごとにプロトコルを切り分けること(**階層化**)で各プロトコルの役割が明確になり、変更があっても最小限の変更で済むといったメリットがある。
+To solve this, the **OSI reference model** was created as a worldwide standard protocol stack that lets different machines communicate. OSI stands for **Open Systems Interconnection**.
+It was defined by the **ISO** (International Organization for Standardization).
+
+## The OSI reference model
+The OSI reference model splits the functions a network needs into **7 layers** and defines the protocols needed in each layer. The layers are also called layer 1, layer 2, ... or L1, L2, ...
+Separating protocols by layer (**layering**) makes the role of each protocol clear, and when something changes, only a minimal part has to change.
 
 ![image](../assets/osi.png)
-画像は[こちら](https://www.qsfptek.com/ja/qt-news/tcp-ip-vs-osi-what-is-the-difference.html?srsltid=AYCX9vLYuH_5hG0LvtGuZa6tvCbz3h1a8ZNc-mAMFPQNAjWPffGbo83o)より引用
+Image taken from [here](https://www.qsfptek.com/ja/qt-news/tcp-ip-vs-osi-what-is-the-difference.html?srsltid=AYCX9vLYuH_5hG0LvtGuZa6tvCbz3h1a8ZNc-mAMFPQNAjWPffGbo83o).
 
-### レイヤ1：物理層
-**物理層**は、機器や電気信号に関するプロトコル群。2つのノードの間で確実に通信するために必要なプロトコルが定義される。
+### Layer 1: Physical layer
+The **physical layer** is the group of protocols about devices and electrical signals. It defines the protocols needed to carry signals reliably between two nodes.
 
-### レイヤ2：データリンク層
-**データリンク層**は、隣接ノード間の通信に関するプロトコル群。
-2つのノードの間で確実に通信するために必要なプロトコルが定義される。
+### Layer 2: Data link layer
+The **data link layer** is the group of protocols about communication between adjacent nodes.
+It defines the protocols needed for reliable communication between two nodes.
 
-### レイヤ3：ネットワーク層
-**ネットワーク層**は、エンドtoエンドの通信に関するプロトコル群。
-ネットワークを跨いだエンドtoエンドの通信をするために必要なプロトコルが定義される。
-**エンドツーエンド**とは、データの送信元と宛先を結ぶ通信経路全体のこと。
+### Layer 3: Network layer
+The **network layer** is the group of protocols about end-to-end communication.
+It defines the protocols needed for end-to-end communication across networks.
+**End-to-end** means the whole path between the source and the destination of the data.
 
-### レイヤ4：トランスポート層
-**トランスポート層**は、通信における信頼性に関するプロトコル群。
-通信の方式、通信状態の確認方法、異常発生時の対処など、通信が期待通り行われるためのプロトコルが定義される。
+### Layer 4: Transport layer
+The **transport layer** is the group of protocols about the reliability of communication.
+It defines how to communicate, how to check the state of the connection, how to handle errors, and so on, so that communication works as expected.
 
-### レイヤ5：セッション層
-**セッション層**は、アプリケーション間の接続に関するプロトコル群。
-アプリケーション同士の論理的な接続に関するプロトコルが定義されている。
+### Layer 5: Session layer
+The **session layer** is the group of protocols about connections between applications.
+It defines the protocols for logical connections between applications.
 
-### レイヤ6：プレゼンテーション層
-**プレゼンテーション層**は、ユーザが見て触れるデータに関するプロトコル群。
-文字・画像・動画といったユーザが扱うデータの変換に関するプロトコルが定義される。
+### Layer 6: Presentation layer
+The **presentation layer** is the group of protocols about the data users see and touch.
+It defines the protocols for converting the data users handle, such as text, images and video.
 
-### レイヤ7：アプリケーション層
-**アプリケーション層**は、アプリケーション特有のプロトコル群。
-電子メール・Webページの閲覧・ファイル転送といったユーザが操作するアプリケーションの動作を支えるプロトコルが定義される。
+### Layer 7: Application layer
+The **application layer** is the group of protocols specific to applications.
+It defines the protocols that support the applications users operate, such as e-mail, web browsing and file transfer.
 
-## カプセル化・非カプセル化
-送信データを各レイヤで処理していく際に、**ヘッダ**という制御情報を付加する。
-データリンク層ではヘッダに加えて**トレーラ**と呼ばれるエラーチェック用の情報も付加する。
-この送信データを作るためにレイヤごとにヘッダ(+トレーラ)を付加していく処理を**カプセル化**という。
+## Encapsulation and decapsulation
+As the data to send is processed in each layer, control information called a **header** is added.
+In the data link layer, a **trailer** used for error checking is added as well as the header.
+Adding a header (and trailer) in each layer to build the data to send is called **encapsulation**.
 
-受信データは各レイヤで処理されて行く毎に送信時に付加されたヘッダ(＋トレーラ)を外される。
-この処理を**非カプセル化**という。
+As received data is processed in each layer, the header (and trailer) added on the sending side is removed.
+This is called **decapsulation**.
 
-データ+ヘッダ(+トレーラ)のデータ単位を**PDU**(**Protocol Data Unit**)という。
-PDUはどのレイヤのヘッダが付加されているかで呼び名が変わる。
-特に**フレーム**(**L2：データリンク層**)、**パケット**(**L3：ネットワーク層**)、**セグメント**(**L4：トランスポート層**)という呼び名が代表的である。
+A unit of data + header (+ trailer) is called a **PDU** (**Protocol Data Unit**).
+A PDU has a different name depending on which layer's header it carries.
+The most common names are **frame** (**L2: data link layer**), **packet** (**L3: network layer**) and **segment** (**L4: transport layer**).

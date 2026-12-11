@@ -1,114 +1,116 @@
-# イーサネット
-## イーサネット
-イーサネット(Ethernet)は物理層〜データリンク層を規定するコンピュータネットワークの一つ。
-LANの物理層〜データリンク層はほとんどがイーサネット規格で設計されている。現在ではLANだけでなくWANにも利用が広がるなど、ネットワークの発展と共に進化し続けている規格である。
+**English** | [日本語](ethernet_ja.md)
 
-## イーサネットの仕様
-イーサネットには**DIXイーサネット**と**IEEE 802.3**の２つの規格が存在する。
-IEEE(Institute of electrical and Electorinics Engineers: 米国電気電子技術者協会)はLANの標準化を推進する団体でネットワーク技術の発展に伴いイーサネットの進化に寄与し続けている団体。
+# Ethernet
+## Ethernet
+Ethernet is a computer network technology that defines the physical layer and the data link layer.
+Almost all LANs use Ethernet for their physical and data link layers. Today it is also used in WANs, and it keeps evolving as networks develop.
 
-## IEEE仕様
-IEEEはデータリンク層を更に**MAC副層**(Media Access Control)と**LLC副層**(Logical Link Control)に分けた。
-MAC副層ではケーブルや無線といった伝送媒体に依存するフレームの伝送方式に関するルールを定義。イーサネットはIEEE802.3、トークンリングはIEEE802.5といった具合で媒体ごとに規格が定義される。
-LLC副層は媒体に依存しない**IEEE802.2**という共通規格を定義。
+## Ethernet specifications
+There are two Ethernet standards: **DIX Ethernet** and **IEEE 802.3**.
+The IEEE (Institute of Electrical and Electronics Engineers) promotes LAN standardization and keeps contributing to the evolution of Ethernet as network technology develops.
 
-## イーサネットのフレーム
+## IEEE specification
+The IEEE further split the data link layer into the **MAC sublayer** (Media Access Control) and the **LLC sublayer** (Logical Link Control).
+The MAC sublayer defines rules for transmitting frames that depend on the medium, such as cables or wireless. Standards are defined per medium: Ethernet is IEEE 802.3, Token Ring is IEEE 802.5, and so on.
+The LLC sublayer defines a common, medium-independent standard, **IEEE 802.2**.
+
+## Ethernet frames
 ![iamge](../assets/frame.png)
 
-画像は[こちら](https://ascii.jp/elem/000/000/427/427324/)より引用。
+Image taken from [here](https://ascii.jp/elem/000/000/427/427324/).
 
-イーサネットで扱われるフレームは**DIX仕様**と**IEEE802.3仕様**の2種類。インターネットを支えるTCP/IPで使用されているという理由から**DIX仕様が一般的**となっている。
-DIX仕様もIEEE802.3仕様も構造は似ており、イーサネットで動作する全てのノードはどちらにも対応している。
-フレームを構成する一つ一つの要素を**フィールド**という。
+There are two kinds of Ethernet frames: the **DIX format** and the **IEEE 802.3 format**. **The DIX format is the most common**, because it is used by TCP/IP, which supports the Internet.
+Both formats have a similar structure, and every node running Ethernet supports both.
+Each element of a frame is called a **field**.
 
-## MACアドレス
-**MACアドレス**はコンピュータのNICやネットワーク機器の各ポートに対し製造時に重複なしに付与された番号(アドレス)で、フレームの送信元や宛先を識別するためにデータリンク層(レイヤ2)で利用される。
-物理アドレス、ハードウェアアドレスとも呼ばれる。
-48ビット(6バイト)からなり、16進数12桁で「-」「:」「.」のいずれかで区切って表記される。
+## MAC addresses
+A **MAC address** is a number (address) given without duplicates at manufacturing time to a computer's NIC or to each port of a network device. It is used at the data link layer (layer 2) to identify the source and destination of a frame.
+It is also called a physical address or hardware address.
+It is 48 bits (6 bytes), written as 12 hexadecimal digits separated by `-`, `:` or `.`.
 
-## MACアドレスの構成
-例：00-00-0A-11-F4-5C
-MACアドレスの前半24ビットは**OUI**(Organization Unique Identifier)と呼ばれるIEEEが各製造会社に割り当てた番号を表す。OUIはベンダーコードとも呼ばれる。
-後半24ビットは各製造会社が製品に割り当てた番号を表す。シリアル番号とも呼ばれる。
+## Structure of a MAC address
+Example: 00-00-0A-11-F4-5C
+The first 24 bits of a MAC address are the **OUI** (Organizationally Unique Identifier), a number the IEEE assigns to each manufacturer. The OUI is also called the vendor code.
+The last 24 bits are a number the manufacturer assigns to the product, also called the serial number.
 
-## 特別なMACアドレス
-ユニキャストで送信したい場合は宛先に相手のMACアドレスを指定する。
-ブロードキャストで送信したい場合は宛先に**ブロードキャストMACアドレス**(**FFFF.FFFF.FFFF**)を指定する。この際送信されるフレームは**ブロードキャストフレーム**と呼ばれる。
-ユニキャストで送信したい場合はマルチキャストグループに設定された**マルチキャストMACアドレス**を指定する。
+## Special MAC addresses
+To send by unicast, set the other node's MAC address as the destination.
+To send by broadcast, set the **broadcast MAC address** (**FFFF.FFFF.FFFF**) as the destination. The frame sent is called a **broadcast frame**.
+To send by multicast, set the **multicast MAC address** configured for the multicast group.
 
-## イーサネット規格の命名規則
-例：100BASE-TX
-IEEE802.3は伝送媒体に応じて様々な規格が用意されている。
-企画の命名は「**通信速度**(100)」「**伝送方式**」(BASE)「**ケーブルの種類**」(TX)の3部で構成される。
+## Naming of Ethernet standards
+Example: 100BASE-TX
+IEEE 802.3 offers many standards depending on the medium.
+A name has three parts: **speed** (100), **transmission method** (BASE) and **cable type** (TX).
 
-## オートネゴシエーション
-ノード間の通信企画の違いをハンチし、最適な通信規格を自動で選ぶ機能を**オートネゴシエーション**という。
-オートネゴシエーションが有効な機器同士、互いに**FLP**(**Fast Link Pulse**)という自信の通信規格を知らせる信号を送り合うことで擦り合わせを行う。
-オートネゴシエーション非対応機種はNLP(Normal Link Pulse)やアイドル(idle)という信号を発している。
+## Auto-negotiation
+A function that detects the difference in standards between nodes and automatically chooses the best one is called **auto-negotiation**.
+Devices with auto-negotiation enabled send each other **FLP** (**Fast Link Pulse**) signals announcing their own standards, and agree on one.
+Devices without auto-negotiation emit signals called NLP (Normal Link Pulse) or idle.
 
-## イーサネットの媒体アクセス制御(CSMA/CD)
-**CSMA/CD**はイーサネットで使用される媒体アクセス制御方式の一つ。
+## Ethernet media access control (CSMA/CD)
+**CSMA/CD** is a media access control method used by Ethernet.
 
-- CS：**キャリアセンス**(Carrier Sense)。データを送信できるかを確認する。**キャリア**(ネットワーク伝送中の信号)がない状態(アイドル状態)が一定時間(**IFG**：Interframe Gap)続くとデータ送信可能と判断する。
-- MA：**多重アクセス**(Multiple Access)。ネットワーク上の全てのホストに送信権利が平等に与えられている。
-- CD：**衝突検出**(Collision Detection)。衝突を検出し、**バックオフ**で再送処理を行う。
-送信ホストは衝突検出すると送信を中止。直ちに衝突発生を知らせる信号(**ジャム信号**)が全てのホストに送信される。
+- CS: **Carrier Sense**. Check whether data can be sent. If there is no **carrier** (signal on the network) — the idle state — for a certain time (the **IFG**: Interframe Gap), the node decides it can send.
+- MA: **Multiple Access**. Every host on the network has an equal right to send.
+- CD: **Collision Detection**. Detect collisions and resend after a **backoff**.
+When the sending host detects a collision it stops sending, and a signal announcing the collision (a **jam signal**) is immediately sent to all hosts.
 
-## 全二重通信/半二重通信
-**全二重通信**(full duplex)は送信/受信を同時に行える通信方式。**半二重通信**(half duplex)は不可なもの。
-全二重通信の方が通信速度・効率が良く、コリジョンも起こらない。現在は二重通信が一般的。
-CSMA/CDは半二重通信のイーサネットで用いられる。コリジョンの起らない全二重通信では不要。
+## Full duplex / half duplex
+**Full duplex** communication can send and receive at the same time. **Half duplex** cannot.
+Full duplex is faster and more efficient, and no collisions occur. Full duplex is the norm today.
+CSMA/CD is used in half-duplex Ethernet. It is not needed in full duplex, where collisions do not occur.
 
-## 全二重通信の条件
-全二重通信は以下の3つの条件を満たさなければ実現できない。
-- ノードが全二重通信をサポートしている。
-- 集線機器がスイッチである。(ハブを使うと半二重通信になる。)
-- ポイントツーポイント(1:1)接続である。
+## Conditions for full duplex
+Full duplex works only when these three conditions are met:
+- The nodes support full duplex.
+- The concentrator is a switch. (With a hub, communication is half duplex.)
+- The connection is point-to-point (1:1).
 
-## リピータ
-**リピータ**はリピータ機能(波形の増幅・再生)のみを持ったレイヤ1で動作するネットワーク機器。ハブから集線機能を除いたもの。
+## Repeater
+A **repeater** is a layer 1 device with only the repeater function (amplifying and regenerating the waveform). It is a hub without the concentrator function.
 
-## レイヤ2デバイスの特徴
-ブリッジやスイッチといったL2デバイスはL1デバイスと違いフレームを読み取ることからMACアドレス、つまりノードを識別するための情報を扱うことができる。
-これを学習することにより、送る必要のないノードには送らないといった制御ができるようになる。
+## Characteristics of layer 2 devices
+Unlike L1 devices, L2 devices such as bridges and switches read frames, so they can handle MAC addresses — information that identifies nodes.
+By learning them, they can avoid sending to nodes that don't need the frame.
 
-## フィルタリング
-スイッチもブリッジも宛先MACアドレスがどのポートに接続されているかを判断し、接続のあるポートのみフレームを転送する。これを**フィルタリング**と呼ぶ。
-フィルタリングは適切なポートを選んで送り出すというより、全てのポートから送り出すというハブの機能に不適切なポートを閉じる機能が加わったものとイメージするとよい。
+## Filtering
+Both switches and bridges determine which port the destination MAC address is connected to and forward the frame only to that port. This is called **filtering**.
+Rather than picking the right port, think of filtering as a hub's "send out of every port" with an added function that closes the wrong ports.
 
-スイッチもブリリッジも接続されているデバイスのMACアドレスとそのポートの対応表を**MACアドレステーブル**に記憶している。
-フィルタリングはMACアドレステーブルを照合することで行われる。
-シスコでは**CAMテーブル**(Content Addressable Memory Table)と呼んでいる。
+Both switches and bridges remember which device MAC address is on which port in a **MAC address table**.
+Filtering is done by looking up the MAC address table.
+Cisco calls it the **CAM table** (Content Addressable Memory table).
 
-作成手段は**ダイナミック**(動的＝デバイスが自動作成)と**スタティック**(性的＝管理者が手動登録)の２種類ある。
-ダイナミックでは、フレームの流入があるたびに**送信元MACアドレス**と**受信ポート**を紐ずけて登録する。
-なお、動的に作られたデータには**エージングタイム**という有効期限がある。
+There are two ways to build it: **dynamic** (created automatically by the device) and **static** (registered manually by an administrator).
+In dynamic mode, every time a frame comes in, the **source MAC address** is registered with the **receiving port**.
+Dynamically created entries have an expiry called the **aging time**.
 
-MACアドレステーブルにフレームの宛先に該当するアドレスが存在しない場合は、スイッチもブリッジもハブと同様に接続先全てに送る。この仕組みを**フラッディング**という。
+If the frame's destination address is not in the MAC address table, switches and bridges send it to every connected port, like a hub. This is called **flooding**.
 
-## スイッチとブリッジの違い
-スイッチは転送先のポートを識別するが、ブリッジは「受信側のポートにいるかどうか」しか識別しない。
-ブリッジはソフトウェア主体(自前のCPU)で判断するため処理が低速。スイッチはハードウェア主体(ASICというMACアドレス学習や転送といったスイッチング処理ごとに用意されたICチップ)で判断するため処理が高速。
-ブリッジは基本的に2ポートしかない。スイッチは3ポート〜数百ポートを持てる。(ポート密度が高い。)
+## Switches vs. bridges
+A switch identifies the port to forward to, but a bridge only identifies "whether the destination is on the receiving port's side".
+A bridge decides in software (its own CPU), so it is slow. A switch decides in hardware (ASICs, chips built for switching tasks such as MAC learning and forwarding), so it is fast.
+A bridge usually has only 2 ports. A switch can have 3 to several hundred ports (high port density).
 
-## コリジョンドメイン
+## Collision domains
 ![image](../assets/domain.png)
 
-画像は[こちら](https://kanda-it-school-kensyu.com/network-basic1-contents/network-basic1_ch07/network-basic1_0702/)より引用。
+Image taken from [here](https://kanda-it-school-kensyu.com/network-basic1-contents/network-basic1_ch07/network-basic1_0702/).
 
-コリジョンの伝わる範囲を**コリジョンドメイン**という。(セグメントと呼ぶこともある。)
-レイヤ1デバイス(ハブ、リピータ)は全て半二重通信になるため、**接続する全てのリンクがコリジョンドメイン**となる。**カスケード接続**(ハブとハブの接続)するとコリジョンドメインは更に拡大する。
-コリジョンドメインが広いとコリジョンの発生確率は上がり、再送処理が増えてパフォーマンスが低下する。
+The area a collision spreads to is called a **collision domain** (sometimes also called a segment).
+Layer 1 devices (hubs, repeaters) are all half duplex, so **all the links connected to them form one collision domain**. **Cascading** (connecting hub to hub) enlarges the collision domain further.
+A larger collision domain means more collisions, more retransmissions and lower performance.
 
-レイヤ2デバイス(レイヤ3デバイスも含む)はMACアドレスから適切なポートのみにデータを送信するという特性から、**ポート毎にコリジョンドメインを分割する**という特性を持つ。(ブリッジは元々その目的で作られた。)
-1つのスイッチポートにつき1つホストを接続することでコリジョンドメインを最小分割することを**マイクロセグメンテーション**という。
+Since layer 2 devices (and layer 3 devices) send data only to the right port based on the MAC address, they **split the collision domain per port**. (Bridges were originally made for this purpose.)
+Connecting one host per switch port to split collision domains as finely as possible is called **microsegmentation**.
 
-## レイヤ3デバイスの特徴
-レイヤ2デバイスは隣接していないノードとの通信を可能にし、異なるネットワークを相互接続する。
-レイヤ3デバイスは複数の経路から最適経路を選択し、パケットを効率的に転送する。(ルーティング)
-レイヤ3デバイスは**ポート毎にブロードキャストドメイン(ブロードキャストで届けられる範囲)を分割する**。なお、レイヤ2のデバイスはブロードキャストを中継する。
+## Characteristics of layer 3 devices
+Layer 3 devices enable communication with non-adjacent nodes and interconnect different networks.
+They choose the best path among several and forward packets efficiently (routing).
+Layer 3 devices **split the broadcast domain (the area a broadcast reaches) per port**. Layer 2 devices, on the other hand, relay broadcasts.
 
-## ルータとレイヤ3スイッチの違い
-L3スイッチはネットワーク層(パケットの処理)に対応できるようにL2スイッチを改良したもののイメージ。このためイーサネットの使用が中心となる。
-ルータはイーサネットのみならず様々なWANサービスに対応するネットワーク接続の万能選手。
-開発が進んで現在は双方のデメリットが小さくなっており、その差が曖昧になっている。
+## Routers vs. layer 3 switches
+Think of an L3 switch as an L2 switch improved to handle the network layer (packet processing). So it is mainly used with Ethernet.
+A router is an all-round network device that supports not only Ethernet but also various WAN services.
+With further development, the weaknesses of both have become small and the difference is now blurry.

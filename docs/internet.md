@@ -1,158 +1,160 @@
-# TCP/IP(インターネット層)
-## OSIとTCP/IP
-OSIはISOで生まれた理論重視のプロトコルスタックで難易度の高さもあり、あまり普及しなかった。
-一方、TCP/IPはアメリカで生まれた実用性重視のプロトコルスタックで、インターネットの普及と共に普及してき、デファクトスタンダードとなっている。
+**English** | [日本語](internet_ja.md)
 
-## TCP/IPプロトコルスタック
+# TCP/IP (Internet Layer)
+## OSI and TCP/IP
+OSI is a theory-oriented protocol stack born at the ISO; partly because it is difficult, it did not spread much.
+TCP/IP, on the other hand, is a practical protocol stack born in the United States. It spread together with the Internet and became the de facto standard.
+
+## The TCP/IP protocol stack
 ![image](../assets/osi_tcpip.png)
 
-画像は[こちら](https://kanda-it-school-kensyu.com/network-basic1-contents/network-basic1_ch02/network-basic1_0202/)より引用。
+Image taken from [here](https://kanda-it-school-kensyu.com/network-basic1-contents/network-basic1_ch02/network-basic1_0202/).
 
-**TCP/IPプロトコルスタック**はインターネットの標準プロトコル＝**デファクトスタンダード**(**実用上の標準**)な通信プロトコルのこと。**RFC**(RFC791)によって標準化されている。
-**TCP**と**IP**という2つのプロトコルを中心に、4つのレイヤで構成されている。
-OSIプロトコルスタックとTCP/IPプロトコルスタックのレイヤごとの対比は図の通り。
+The **TCP/IP protocol stack** is the standard protocol of the Internet, a **de facto standard** (a standard in practice). It is standardized by **RFCs** (RFC 791).
+It is built around two protocols, **TCP** and **IP**, and has 4 layers.
+The figure shows how the layers of the OSI and TCP/IP protocol stacks correspond.
 
-## TCP/IPプロトコルスタック
-**RFC**(**Request For Comments**)は主にインターネットに関する技術使用を公開している文書のこと。
-RFCに属する文書は全てインターネット上で公開されている。
-インターネットの技術標準を定めるIETF(Internet Engineering Task Force)という団体が発行している。
+## RFC
+An **RFC** (**Request For Comments**) is a document that publishes technical specifications, mainly about the Internet.
+All RFC documents are published on the Internet.
+They are issued by the IETF (Internet Engineering Task Force), which defines the technical standards of the Internet.
 
-## カプセル化/非カプセル化
-TCP/IPにおいてもカプセル化/非カプセル化の概念が存在する。
-**PDU**はヘッダを付加したプロトコルによって名称が異なる(トランスポート層のプロトコルがTCPの場合)。
+## Encapsulation / decapsulation
+TCP/IP also has the concepts of encapsulation and decapsulation.
+The name of a **PDU** depends on the protocol whose header was added (when the transport layer protocol is TCP).
 
-| 層 | 付加されるもの | PDUの名称 |
+| Layer | What is added | PDU name |
 | --- | --- | --- |
-| アプリケーション層 | HTTPヘッダ + データ | メッセージ |
-| トランスポート層 | TCPヘッダ | **TCPセグメント** |
-| インターネット層 | IPヘッダ | **パケット**(IPデータグラム) |
-| リンク層 | Ethernetヘッダ + FCS(トレーラ) | **フレーム** |
+| Application layer | HTTP header + data | Message |
+| Transport layer | TCP header | **TCP segment** |
+| Internet layer | IP header | **Packet** (IP datagram) |
+| Link layer | Ethernet header + FCS (trailer) | **Frame** |
 
-## インターネット層～トランスポート層の主なプロトコル
-| 層 | 主なプロトコル |
+## Main protocols of the internet and transport layers
+| Layer | Main protocols |
 | --- | --- |
-| トランスポート層 | **TCP**(信頼性の高い通信を提供)、**UDP**(高速性の高い通信を提供) |
-| インターネット層 | **IP**(エンドツーエンドでパケットを伝送する仕組みをゆるく提供)、**ICMP**(IPの補助役。通信状況やエラーを通知)、**ARP**(IPアドレスからMACアドレスを特定) |
+| Transport layer | **TCP** (provides reliable communication), **UDP** (provides fast communication) |
+| Internet layer | **IP** (loosely provides a way to carry packets end to end), **ICMP** (helper for IP; reports communication status and errors), **ARP** (finds a MAC address from an IP address) |
 
-## レイヤ3：ネットワーク層
-**ネットワーク層**はエンドツーエンドの通信に関するプロトコル群のこと。
-ネットワークをまたいだエンドツーエンドの通信をするために必要なプロトコルが定義される。
-- データの送信元と宛先の識別方法に関するルール(論理アドレス)
-- 経路選択の方法に関するルール
-- データの送出方法に関するルール
+## Layer 3: Network layer
+The **network layer** is the group of protocols about end-to-end communication.
+It defines the protocols needed for end-to-end communication across networks:
+- Rules for identifying the source and destination of data (logical addresses)
+- Rules for choosing a path
+- Rules for sending data out
 
-**エンドツーエンド**はデータの送信元と宛先を結ぶ通信経路全体のこと。
+**End-to-end** means the whole path between the source and the destination of the data.
 
 ## IP
-**IP**(**Internet Protocol**)はネットワーク層/インターネット層で中心的な役割を担うプロトコル。**IPアドレス**を使用してエンドツーエンドの通信を可能にする。
-IPアドレスは広いネットワークの世界における住所のようなもの。世界中で重複しないよう設定される。
-MACアドレスと違い、個々のノードに付与されるIPアドレスは状況によって変化する(論理アドレス)。
+**IP** (**Internet Protocol**) is the central protocol of the network / internet layer. It enables end-to-end communication using **IP addresses**.
+An IP address is like a postal address in the wide world of networks. It is assigned so that it does not overlap anywhere in the world.
+Unlike a MAC address, the IP address given to a node can change depending on the situation (a logical address).
 
-### IPの特徴
-- **コネクションレス型**：送りっぱなし。正しく届いたかどうかは関知しない。
-- **ベストエフォート型**：保証はしないが最善は尽くすという通信タイプ。信頼性を高めるための簡単な仕組みは提供している。
-- **データ回復機能なし**：データを破棄したら破棄しっぱなし(再送信の要求などはしない)。
+### Characteristics of IP
+- **Connectionless**: send and forget. It does not care whether the data arrived correctly.
+- **Best effort**: no guarantee, but it does its best. It provides simple mechanisms to improve reliability.
+- **No data recovery**: discarded data stays discarded (it does not ask for retransmission).
 
-⇒ 必要であれば他のプロトコル(TCPなど)で補う。
+⇒ When needed, other protocols (such as TCP) make up for this.
 
-## IPアドレスの概要
-IPアドレスにはバージョンが存在し、最も普及しているのが**IPv4**。ただしIPv4は割り振ることのできるアドレスに限界が来ており(**IPアドレス枯渇問題**)、その解消のために現在**Ipv6**の普及が進められている。
-IPv4においてIPアドレスは32ビット待ち、ネットワークのアドレスを表す**ネットワーク部**と個々のノードのアドレスを表す**ホスト部**で構成される。
+## Overview of IP addresses
+IP has versions; the most widespread is **IPv4**. However, IPv4 is running out of addresses to assign (**IP address exhaustion**), so **IPv6** is now being deployed to solve this.
+In IPv4 an IP address is 32 bits, made of a **network part** that identifies the network and a **host part** that identifies each node.
 
-例：`172.1.2.3` = `10101100 00000001 00000010 00000011`
+Example: `172.1.2.3` = `10101100 00000001 00000010 00000011`
 
-## IPヘッダ(IPv4)の詳細
-IPヘッダ(IPv4)はエンドツーエンドの通信で肝となる**送信元IPアドレス**・**宛先IPアドレス**だけでなく、データの送信過程において必要になる情報をフィールドとして多数持つ。
-IPヘッダを構成するフィールドのうち、軸となるものは全部で**20バイト**定義されている。
-テストやデバッグなどの特別な状況では「オプション設定」として最大40バイトをIPヘッダに追加することができる。
+## The IP header (IPv4) in detail
+The IPv4 header contains not only the **source IP address** and **destination IP address**, which are key to end-to-end communication, but also many fields needed while sending the data.
+The core fields of the IP header take **20 bytes** in total.
+In special situations such as testing or debugging, up to 40 bytes can be added to the header as "options".
 
-主なフィールドは以下の通り。
+The main fields are:
 
-| フィールド | 内容 |
+| Field | Content |
 | --- | --- |
-| バージョン | IPv4かIPv6か |
-| ヘッダ長 | IPヘッダの長さ(32bit単位) |
-| サービスタイプ(ToS) | データの送信優先度。主に**QoS**に関する制御情報を管理する |
-| 最大長 | パケット全体の長さ |
-| 識別子 / フラグ / フラグメントオフセット | フラグメント処理に使う情報 |
-| TTL(生存時間) | パケットの生存時間 |
-| プロトコル | 上位プロトコルを識別するための番号 |
-| ヘッダチェックサム | IPヘッダ部分のエラーチェック用 |
-| 送信元IPアドレス / 宛先IPアドレス | パケットの送信元/宛先のIPアドレス |
-| オプション設定 / パディング | 可変長(0～40バイト) |
+| Version | IPv4 or IPv6 |
+| Header length | Length of the IP header (in 32-bit units) |
+| Type of service (ToS) | Priority of the data; mainly holds control information for **QoS** |
+| Total length | Length of the whole packet |
+| Identification / flags / fragment offset | Information used for fragmentation |
+| TTL (time to live) | Lifetime of the packet |
+| Protocol | Number identifying the upper-layer protocol |
+| Header checksum | Error check for the IP header |
+| Source IP address / destination IP address | IP addresses of the packet's source / destination |
+| Options / padding | Variable length (0–40 bytes) |
 
-### フラグメンテーション
-送信データが**MTU**(一度に伝送できる最大サイズ)を超えている場合、データはMTUに収まるサイズへと分割してから送信される。
-これを**フラグメンテーション**(断片化)という。断片化することはフラグメント処理と呼ばれる。
-例えばMTUが1200バイトで2800バイトのデータを送る場合、1200バイト + 1200バイト + 400バイトに分割され、各断片には識別子・フラグ・オフセットが付けられる。宛先ではそれらが元の2800バイトに組み立て直される。
+### Fragmentation
+If the data to send exceeds the **MTU** (the maximum size that can be sent at once), it is split into pieces that fit in the MTU before being sent.
+This is called **fragmentation**.
+For example, sending 2800 bytes with an MTU of 1200 bytes splits the data into 1200 + 1200 + 400 bytes, and each fragment gets an identification, flags and an offset. The destination reassembles them into the original 2800 bytes.
 
-### TTL(Time To Live)
-パケットの生存時間。正確には**ルータを中継できる回数**。
-ルータはパケットを中継する度にフィールド内の数値を1減らし、0になると中継を中止して廃棄する。
-データがネットワーク上を永遠に転送され続けるといったトラブルを防止する。
+### TTL (Time To Live)
+The lifetime of a packet; more precisely, **the number of routers it can pass through**.
+Each router decrements the value by 1 when it forwards the packet, and when it reaches 0 the router stops forwarding and discards it.
+This prevents problems such as data being forwarded around the network forever.
 
-### プロトコル(フィールド)
-上位のプロトコルを表す番号。どのプロトコルがどの番号かは**IANA**(現ICANN)という組織によって定義された。
-(例：ICMPは1、TCPは6、UDPは17)
+### Protocol (field)
+A number identifying the upper-layer protocol. The numbers are defined by **IANA** (now under ICANN).
+(e.g. ICMP is 1, TCP is 6, UDP is 17)
 
-### IPアドレスのクラス
-| | クラスA | クラスB | クラスC | クラスD |
+### IP address classes
+| | Class A | Class B | Class C | Class D |
 | --- | --- | --- | --- | --- |
-| 用途 | 大規模ネットワーク向け | 中規模ネットワーク向け | 小規模ネットワーク向け | IPマルチキャスト向け |
-| 構成の例 | 10.0.0.1 | 172.16.0.1 | 192.168.0.1 | 224.0.0.3 |
-| 最大ホスト数 | 16,777,214 | 65,534 | 254 | - |
-| 最大ネットワーク数 | 254 | 65,534 | 16,777,214 | - |
+| Use | Large networks | Medium networks | Small networks | IP multicast |
+| Example | 10.0.0.1 | 172.16.0.1 | 192.168.0.1 | 224.0.0.3 |
+| Max hosts | 16,777,214 | 65,534 | 254 | - |
+| Max networks | 254 | 65,534 | 16,777,214 | - |
 
-## ネットワークを跨ぐ通信(デフォルトゲートウェイ)
-ノードが別のネットワーク宛てに通信する場合、データはまず**ルータ**に送られる。
-ルータは各ネットワークに接続するポートごとにIPアドレスを持っており(例：192.168.1.254 / 192.168.2.254 / 192.168.3.254)、ノードが他のネットワークへ出ていくときの出入口となるルータのIPアドレスを**デフォルトゲートウェイ**と呼ぶ。
+## Communication across networks (default gateway)
+When a node communicates with another network, the data is first sent to a **router**.
+A router has an IP address for each port connected to a network (e.g. 192.168.1.254 / 192.168.2.254 / 192.168.3.254). The IP address of the router that a node uses as its exit to other networks is called the **default gateway**.
 
 ## ARP
-**ARP**(**Address Resolution Protocol**)はIPアドレスに紐づくMACアドレス(レイヤ2アドレス)を調べるためのプロトコル。
-このIPアドレスからMACアドレスを調べる一連の処理は**アドレス解決**(Address Resolution)と呼ばれる。
-ブロードキャストでネットワーク内の全ノードに「このIPアドレスは誰？」という通信(**ARPリクエスト**)を行い、自分と認識したノードにMACアドレスを返答させるという仕組み。フレームの宛先MACアドレスを決定するために必要。
-(ブロードキャストの宛先MACアドレスは`FFFF.FFFF.FFFF`)
+**ARP** (**Address Resolution Protocol**) is a protocol for finding the MAC address (layer 2 address) tied to an IP address.
+This process of finding a MAC address from an IP address is called **address resolution**.
+A node broadcasts "who has this IP address?" to every node in the network (an **ARP request**), and the node that recognizes itself replies with its MAC address. This is needed to decide the destination MAC address of a frame.
+(The destination MAC address of a broadcast is `FFFF.FFFF.FFFF`.)
 
-何度もブロードキャストされることを防ぐために**ARPテーブル**が用いられる。
-ARPテーブルに保存された情報を**ARPキャッシュ**といい、一定時間経過すると除去される。宛先IPアドレスがARPテーブルに登録されていればARPリクエストは不要。
+An **ARP table** is used to avoid broadcasting again and again.
+The information saved in the ARP table is called the **ARP cache**, and it is removed after a certain time. If the destination IP address is in the ARP table, no ARP request is needed.
 
-### ネットワークを跨いだARPの動作
-宛先が別のネットワークにある場合、送り先は**デフォルトゲートウェイ**になる。
-そのため送信元ノードは、デフォルトゲートウェイ(ルータのポート)のMACアドレスをARPで調べてフレームを送る。
+### ARP across networks
+When the destination is in another network, the frame is sent to the **default gateway**.
+So the source node uses ARP to find the MAC address of the default gateway (the router's port) and sends the frame there.
 
-### ARPコマンド
-| 操作 | Windows | Cisco IOS |
+### ARP commands
+| Operation | Windows | Cisco IOS |
 | --- | --- | --- |
-| ARPテーブルの表示 | `arp -a` | `show ip arp` |
-| ARPテーブルの即時クリア | `arp -d` | `clear arp-cache` |
+| Show the ARP table | `arp -a` | `show ip arp` |
+| Clear the ARP table immediately | `arp -d` | `clear arp-cache` |
 
 ## ICMP
-**ICMP**(**Internet Control Message Protocol**)はエラー通知や問い合わせ情報を転送するためのプロトコル。
-ベストエフォート型のため通信状況やエラーの確認を行わないIPを補う役割を担い、IPとセットで用いられる。
-ICMPはインターネット層のプロトコルであり、IPの上位に位置づけられる。
+**ICMP** (**Internet Control Message Protocol**) is a protocol for carrying error reports and query information.
+It makes up for IP, which as a best-effort protocol does not check communication status or errors, and is used together with IP.
+ICMP is an internet layer protocol that sits on top of IP.
 
-### ICMPフォーマット
-IPヘッダの後ろに、以下のフィールドとデータが続く。
-- **タイプ**(8bit)：メッセージの種類を表す番号
-- **コード**(8bit)：メッセージの詳細を表す番号
-- **チェックサム**(16bit)：エラーチェック用
+### ICMP format
+After the IP header come the following fields and data:
+- **Type** (8 bits): number giving the kind of message
+- **Code** (8 bits): number giving the details of the message
+- **Checksum** (16 bits): for error checking
 
-| タイプ | 意味 | 種別 |
+| Type | Meaning | Kind |
 | --- | --- | --- |
-| 0 | エコー応答 | Query |
-| 3 | 宛先到達不能(コードで具体的な原因を知らせる) | Error |
-| 5 | 経路変更 | Error |
-| 8 | エコー要求 | Query |
-| 11 | 時間超過(TTL超過、分割パケットの組み立て中にタイムアウトした) | Error |
+| 0 | Echo reply | Query |
+| 3 | Destination unreachable (the code gives the actual cause) | Error |
+| 5 | Redirect | Error |
+| 8 | Echo request | Query |
+| 11 | Time exceeded (TTL exceeded, or timeout while reassembling fragments) | Error |
 
 ### ping
-**ping**は特定のノードと通信できるかを確認する際に用いられるコマンドの一種。
-**エコー要求**(タイプ8)を発信し、対象のノードから**エコー応答**(タイプ0)が返ってきたら接続OKと判断する。
-(エコー要求を受信したノードは必ずエコー応答を返すことになっている)
-通常1回のpingで複数のエコー要求を送る。(Windowsの場合デフォルトで4回送信する)
+**ping** is a command used to check whether you can communicate with a specific node.
+It sends an **echo request** (type 8), and if the target node returns an **echo reply** (type 0), the connection is OK.
+(A node that receives an echo request is required to return an echo reply.)
+One ping usually sends several echo requests. (Windows sends 4 by default.)
 
 ### traceroute
-**traceroute**は特定のノードまでの経路情報を取得するためのコマンドの一種。
-コマンドはOSによって異なり、Windowsだと`tracert`、Cisco IOSだと`traceroute`で実行可能。
-TTLはルータによって1ずつ減らされるが、0になると該当ルータから送信元にエラー通知(時間超過)が行われる。
-tracerouteはこの仕組みを利用しており、TTL=1で送信＆エラー通知してきたノード情報を記録 → TTL=2で送信＆エラー通知してきたノード情報を記録…というようにTTLを増やしながらデータ送信を繰り返すことで経路情報を取得する。
+**traceroute** is a command for getting the path to a specific node.
+The command depends on the OS: `tracert` on Windows, `traceroute` on Cisco IOS.
+Each router decrements the TTL by 1, and when it reaches 0 that router sends an error report (time exceeded) back to the source.
+traceroute uses this: it sends with TTL=1 and records the node that reports the error, then sends with TTL=2 and records that node, and so on, increasing the TTL each time to get the path.

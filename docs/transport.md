@@ -1,315 +1,317 @@
-# トランスポート層
-## トランスポート層(レイヤ4)
-**トランスポート層**は通信における**信頼性に関するプロトコル群**が定義されている層。
-- 確実な伝送かスピードか、どちらを優先するか
-- 異常があった時の対処に関するルール
-- 送信量の調節に関するルール
+**English** | [日本語](transport_ja.md)
 
-など、通信が期待通り行われるためのプロトコルが定義される。
-TCP/IPモデルでもトランスポート層で、ここで活躍する代表的なプロトコルが**TCP**と**UDP**。
+# Transport Layer
+## Transport layer (layer 4)
+The **transport layer** is the layer that defines the **protocols about the reliability of communication**:
+- Whether to prioritize reliable delivery or speed
+- Rules for handling errors
+- Rules for adjusting the amount of data sent
 
-## ポート番号
-IPアドレスは「郵便番号(配達エリア)」にあたり、ホスト(コンピュータ)間の通信を特定する。
-1台のコンピュータの中には複数のアプリケーションが動いているため、**どのアプリケーションからどのアプリケーションへ送るか**を特定する「住所」が必要になる。これが**ポート番号**。
+and other protocols that make communication work as expected.
+It is also the transport layer in the TCP/IP model, and its best-known protocols are **TCP** and **UDP**.
 
-- アプリケーションを特定するための番号を**ポート番号**という。
-- ポート番号により1台のコンピュータ(1つのIPアドレス)で複数のアプリケーションを同時に利用できる。この機能を**セッションの多重化**といい、トランスポート層が提供するサービスの一つ。
-- **送信元ポート⇔宛先ポート間で滞りなく通信を行うために定義されるプロトコル群**がトランスポート層。
+## Port numbers
+An IP address is like a "postal code (delivery area)": it identifies communication between hosts (computers).
+Since several applications run inside one computer, we also need an "address" that identifies **which application sends to which application**. This is the **port number**.
 
-例: クライアント(192.168.100.1)のポート50000番・55000番・60000番のアプリが、サーバ(183.181.98.148)のポート20番・25番・80番のアプリとそれぞれ通信する(宛先IP+宛先ポートで荷物に宛名が付くイメージ)。
+- A number that identifies an application is called a **port number**.
+- Port numbers let one computer (one IP address) use several applications at the same time. This is called **session multiplexing**, one of the services the transport layer provides.
+- The transport layer is **the group of protocols defined so that communication between the source port and destination port goes smoothly**.
 
-### ポート番号の範囲
-ポート番号は**16ビット**の整数(**0〜65535**)で定義される。
+Example: applications on ports 50000, 55000 and 60000 of a client (192.168.100.1) talk to applications on ports 20, 25 and 80 of a server (183.181.98.148) respectively (think of the destination IP + destination port as the address label on a parcel).
 
-| ポート番号 | 種類 | 詳細 |
+### Port number ranges
+A port number is a **16-bit** integer (**0–65535**).
+
+| Port numbers | Kind | Details |
 | --- | --- | --- |
-| 0〜1023 | **ウェルノウンポート** | インターネット標準として管理されている予約済みのポート番号。サーバ側のポートとして使用される。例: SMTP(メールサーバ)は25番 |
-| 1024〜49151 | **登録済みポート** | サーバ側で予め登録されているポート番号。例: Microsoft SQL Serverは1433/1434 |
-| 49152〜65535 | **ダイナミックポート** | 誰でも自由に使用可能なポート番号。主にクライアント側の送信元ポート番号として使用される |
+| 0–1023 | **Well-known ports** | Reserved port numbers managed as Internet standards. Used as server-side ports. e.g. SMTP (mail server) is 25 |
+| 1024–49151 | **Registered ports** | Port numbers registered in advance for servers. e.g. Microsoft SQL Server uses 1433/1434 |
+| 49152–65535 | **Dynamic ports** | Port numbers anyone can use freely. Mainly used as client-side source ports |
 
-### 代表的なウェルノウンポート(CCNAでは要暗記)
-| ポート番号 | プロトコル | TCP/UDP | 概要 |
+### Common well-known ports (must be memorized for the CCNA)
+| Port | Protocol | TCP/UDP | Summary |
 | --- | --- | --- | --- |
-| 20 | FTP(データ転送用) | TCP | File Transfer Protocol。サーバ⇔クライアント間のファイル転送プロトコル |
-| 21 | FTP(コントロール用) | TCP | 同上 |
-| 22 | SSH | TCP | Secure Shell。リモートコンピュータを安全に遠隔操作するためのプロトコル |
-| 23 | Telnet | TCP | Teletype network。リモートコンピュータを遠隔操作するためのプロトコル |
-| 25 | SMTP | TCP | Simple Mail Transfer Protocol。簡易なメール転送プロトコル |
-| 53 | DNS | TCP/UDP | Domain Name System。インターネット上のホスト名(ドメイン名)とIPアドレスを関連づけるしくみ |
-| 67 | DHCP(サーバ) | UDP | Dynamic Host Configuration Protocol。ネットワークに接続された機器に対し、自動でIPアドレスなどの接続情報を割り振るプロトコル。割り振る機能を持った機器をDHCPサーバという |
-| 68 | DHCP(クライアント) | UDP | 同上 |
-| 69 | TFTP | UDP | Trivial File Transfer Protocol。ユーザ名+パスワードによる認証がなく、UDPを採用した効率重視のファイル転送プロトコル |
-| 80 | HTTP | TCP | Hypertext Transfer Protocol。サーバ⇔クライアント間のデータ送受信を担うプロトコル。インターネット上の通信などで広く使用される |
-| 110 | POP3 | TCP | Post Office Protocol Version 3。メール受信用プロトコル。受信したメールは取得後メールサーバ上から破棄される |
-| 123 | NTP | UDP | Network Time Protocol。機器の時計機能を正しい時刻に同期させる |
-| 143 | IMAP | TCP | Internet Message Access Protocol。メール受信用プロトコル。受信したメールはメールサーバ上に保存される |
-| 161 | SNMP | UDP | Simple Network Management Protocol。UDP/IPベースのネットワーク監視・管理を行うためのプロトコル。管理コンピュータ(マネージャ)が161番、監視対象の機器(エージェント)が162番となる |
-| 162 | SNMP(トラップ) | UDP | エージェントは異常を検知するとトラップと呼ばれる通知をマネージャに送る |
-| 443 | HTTPS | TCP | Hypertext Transfer Protocol Secure。HTTP通信をより安全に行うためのプロトコル |
-| 520 | RIP | UDP | Routing Information Protocol。経路選択(ルーティング)で用いられるプロトコル |
+| 20 | FTP (data) | TCP | File Transfer Protocol. Protocol for transferring files between server and client |
+| 21 | FTP (control) | TCP | Same as above |
+| 22 | SSH | TCP | Secure Shell. Protocol for operating a remote computer securely |
+| 23 | Telnet | TCP | Teletype network. Protocol for operating a remote computer |
+| 25 | SMTP | TCP | Simple Mail Transfer Protocol. A simple mail transfer protocol |
+| 53 | DNS | TCP/UDP | Domain Name System. Maps host names (domain names) on the Internet to IP addresses |
+| 67 | DHCP (server) | UDP | Dynamic Host Configuration Protocol. Automatically assigns IP addresses and other connection settings to devices on the network. A device with this function is a DHCP server |
+| 68 | DHCP (client) | UDP | Same as above |
+| 69 | TFTP | UDP | Trivial File Transfer Protocol. An efficiency-oriented file transfer protocol over UDP, without user name + password authentication |
+| 80 | HTTP | TCP | Hypertext Transfer Protocol. Handles sending and receiving data between server and client; widely used on the Internet |
+| 110 | POP3 | TCP | Post Office Protocol Version 3. Protocol for receiving mail. Mail is deleted from the server after it is retrieved |
+| 123 | NTP | UDP | Network Time Protocol. Synchronizes device clocks to the correct time |
+| 143 | IMAP | TCP | Internet Message Access Protocol. Protocol for receiving mail. Mail stays stored on the server |
+| 161 | SNMP | UDP | Simple Network Management Protocol. Protocol for monitoring and managing networks over UDP/IP. The managing computer (manager) uses 161 and the monitored device (agent) uses 162 |
+| 162 | SNMP (trap) | UDP | When an agent detects a problem, it sends a notification called a trap to the manager |
+| 443 | HTTPS | TCP | Hypertext Transfer Protocol Secure. Protocol for making HTTP communication more secure |
+| 520 | RIP | UDP | Routing Information Protocol. Protocol used for routing |
 
-## TCPとUDP
-送信側から受信側へデータを送る時のルールとして、**TCP**と**UDP**がある。
+## TCP and UDP
+There are two sets of rules for sending data from a sender to a receiver: **TCP** and **UDP**.
 
 | | TCP | UDP |
 | --- | --- | --- |
-| 重視するもの | **信頼性**(大切なのは安心感。確実にお届けする) | **スピード**(速さこそ正義。細かいことは気にしない) |
-| 特徴 | 確実に届けられるが、時間がかかるため被害(混雑など)は甚大になりうる | 速いが、データが欠損するなどのアクシデントの可能性がある |
+| Priority | **Reliability** (peace of mind matters; deliver for sure) | **Speed** (speed is everything; don't worry about details) |
+| Characteristics | Delivers reliably, but takes time, so damage (such as congestion) can become severe | Fast, but accidents such as lost data can happen |
 
 ## TCP
-**TCP**(**Transmission Control Protocol**)はIP同様インターネットにおいて標準的に利用されているプロトコルで、信頼性の高い通信を実現するために使用される。
-信頼性を高めるために送信元&宛先双方で状況を確認しあいながら通信する方式を**コネクション型**といい、TCPもその一つである。
-送信データは**セグメント**という単位に分割されて制御・送信される。
+**TCP** (**Transmission Control Protocol**), like IP, is a standard protocol on the Internet, used to achieve highly reliable communication.
+A method that communicates while both source and destination check each other's status to improve reliability is called **connection-oriented**; TCP is one of them.
+The data to send is split into units called **segments**, which are controlled and sent.
 
-### TCPの通信の流れ
-TCPの通信は大きく**接続**・**データ転送**・**切断**の3段階に分かれる。
+### Flow of TCP communication
+TCP communication has three main stages: **connection**, **data transfer** and **disconnection**.
 
-| 段階 | 内容 |
+| Stage | Content |
 | --- | --- |
-| 接続 | コネクションの確立(3ウェイハンドシェイク) / 最大データ分割サイズ(MSS)を決定 / シーケンス番号の初期値を決定 |
-| データ転送 | セグメントの生成(TCPセグメンテーション) / セグメントの送信(順序制御・確認応答等) / アクシデントへの対応(再送制御) / 送信の効率化(ウィンドウ制御) / 適切な送信量を調整(フロー制御・輻輳制御) |
-| 切断 | コネクションの終了 |
+| Connection | Establish the connection (3-way handshake) / decide the maximum segment size (MSS) / decide the initial sequence numbers |
+| Data transfer | Create segments (TCP segmentation) / send segments (sequencing, acknowledgements, etc.) / handle accidents (retransmission control) / send efficiently (window control) / adjust the amount sent (flow control, congestion control) |
+| Disconnection | Close the connection |
 
-### TCPセグメント
-**セグメント**は**トランスポート層のPDU**(Protocol Data Unit)。TCPヘッダ+転送データをまとめたものを**TCPセグメント**という。
-(復習: PDUはヘッダ(+トレーラ)が付加されたデータ単位。レイヤによって呼び名が変わり、**L2:フレーム、L3:パケット、L4:セグメント**は必ず押さえておく。コリジョンドメインを「セグメント」と呼ぶこともあるが、ここでいうセグメントとは別物。)
+### TCP segments
+A **segment** is the **PDU of the transport layer** (Protocol Data Unit). A TCP header + the data being transferred is called a **TCP segment**.
+(Review: a PDU is a unit of data with a header (+ trailer) added. Its name changes by layer; be sure to remember **L2: frame, L3: packet, L4: segment**. A collision domain is sometimes also called a "segment", but that is a different thing.)
 
-TCPヘッダのフォーマット(カッコ内はビット数):
-- 送信元ポート(16) / 宛先ポート(16)
-- シーケンス番号(32)
-- 確認応答番号(ACK番号)(32)
-- データオフセット(4) / 予約(6) / **制御ビット**(6) / ウィンドウサイズ(16)
-- チェックサム(16) / 緊急ポインタ(16)
-- オプション / パディング
+TCP header format (bits in parentheses):
+- Source port (16) / destination port (16)
+- Sequence number (32)
+- Acknowledgement number (ACK number) (32)
+- Data offset (4) / reserved (6) / **control bits** (6) / window size (16)
+- Checksum (16) / urgent pointer (16)
+- Options / padding
 
-ヘッダは大きく「**送信元+宛先ポート番号**」と「**TCPで使用する様々な制御情報**(+α)」に分けられる。
+The header is roughly divided into the **source + destination port numbers** and **various control information used by TCP** (and more).
 
-| フィールド | 内容 |
+| Field | Content |
 | --- | --- |
-| シーケンス番号 | 送信する分割データが元データと比較してどの位置にあるかを示す番号 |
-| 確認応答番号(ACK番号) | 受信状況と次に受信したいデータのシーケンス番号を送信元に示す番号 |
-| ウィンドウサイズ | 受信可能なバッファ領域の状況を送信元に伝える |
-| チェックサム | エラーチェック用 |
-| 緊急ポインタ | 緊急で対応が必要なデータの位置を示す |
-| オプション | 必要に応じて自由に使用(MSSの通知など) |
+| Sequence number | Number showing where the piece being sent sits within the original data |
+| Acknowledgement number (ACK number) | Number telling the sender what was received and the sequence number of the data wanted next |
+| Window size | Tells the sender how much buffer space is available to receive |
+| Checksum | For error checking |
+| Urgent pointer | Shows the position of data that needs urgent handling |
+| Options | Used freely as needed (e.g. to announce the MSS) |
 
-### 制御ビット
-**URG / ACK / PSH / RST / SYN / FIN**の6ビットで構成されるTCP通信制御に使用されるフィールド。各フィールドに1をセットすることで、対応する制御情報を送信先に伝達できる。
+### Control bits
+A field used to control TCP communication, made of 6 bits: **URG / ACK / PSH / RST / SYN / FIN**. Setting a bit to 1 passes the corresponding control information to the other side.
 
-| ビット | 意味 |
+| Bit | Meaning |
 | --- | --- |
-| **URG**(Urgent Pointer) | 緊急対応が必要 |
-| **ACK**(Acknowledgement) | ACK番号が有効(OK!) |
-| **PSH**(Push) | 受信後すぐにアプリに渡す(これお急ぎで!) |
-| **RST**(Reset) | 異常発生のため強制的に終了したい |
-| **SYN**(Synchronize) | 接続開始したい |
-| **FIN**(Finish) | 接続切りたい |
+| **URG** (Urgent Pointer) | Needs urgent handling |
+| **ACK** (Acknowledgement) | The ACK number is valid (OK!) |
+| **PSH** (Push) | Pass to the application right after receiving (this one's urgent!) |
+| **RST** (Reset) | Force the connection to end because of an error |
+| **SYN** (Synchronize) | Want to start a connection |
+| **FIN** (Finish) | Want to end the connection |
 
-**制御ビット(追加)**: 現在は輻輳制御関連で3ビット追加されている。
-**NS**(2003年, RFC3540)、**CWR**(Congestion Window Reduced) / **ECE**(Explicit Congestion notification Echo)(2001年, RFC3168)。いずれも元々は予約フィールドの空きを使っている。
+**Control bits (additions)**: today 3 more bits have been added for congestion control:
+**NS** (2003, RFC 3540), **CWR** (Congestion Window Reduced) / **ECE** (Explicit Congestion Notification Echo) (2001, RFC 3168). All of them use space that was originally in the reserved field.
 
-## コネクションの確立(3ウェイハンドシェイク)
-TCPでは通信前に必ず**コネクション**(接続)を確立するための情報のやり取りを行う。これを**3ウェイハンドシェイク**という。使うのは制御ビットの**SYN**と**ACK**。
+## Establishing a connection (3-way handshake)
+Before communicating, TCP always exchanges information to establish a **connection**. This is called the **3-way handshake**. It uses the **SYN** and **ACK** control bits.
 
-### 片方向の接続確立
-1. 送信元から宛先に接続したい旨を伝えるため、**SYN:1**にしてセグメントを送信する。
-2. SYN:1のセグメントを受け取った宛先は、接続を承認する場合、送信元に**ACK:1**にしてセグメントを送り返す。
+### Establishing one direction
+1. To tell the destination it wants to connect, the source sends a segment with **SYN:1**.
+2. If the destination accepts, it sends back a segment with **ACK:1**.
 
-これで送信元→宛先の向き(片方向)の接続がOKになる。TCPは双方向で状況を確認し合うため、逆方向の接続も必要。
+This makes the source → destination direction (one way) OK. Since TCP checks status in both directions, the reverse connection is also needed.
 
-### 3ウェイハンドシェイク(双方向)
-送信元をA、宛先をBとする。
-1. A→B: 接続要求を伝えるため、**SYN:1**でセグメントを送信する。
-2. B→A: 接続承認 & B→Aの接続要求を伝えるため、**ACK:1 / SYN:1**でセグメントを送り返す。
-3. A→B: 接続承認を伝えるため、**ACK:1**でセグメントを更に送り返す。
+### 3-way handshake (both directions)
+Let A be the source and B the destination.
+1. A→B: send a segment with **SYN:1** to request a connection.
+2. B→A: send back a segment with **ACK:1 / SYN:1** to accept and to request the B→A connection.
+3. A→B: send back a segment with **ACK:1** to accept.
 
-これで双方向の接続が完了する。
+The connection is now established in both directions.
 
-### おまけ:コネクションとセッションの違い
-- **セッション**: アプリケーション同士の一連のデータのやり取り(通信そのもの)。
-- **コネクション**: 通信ルート(道筋)。セッションより下位の考え方で、コネクションの上でセッションが行われる。
+### Extra: connection vs. session
+- **Session**: a series of data exchanges between applications (the communication itself).
+- **Connection**: the communication route. A lower-level idea than a session; a session runs on top of a connection.
 
-IP電話の例: 電話をかけて相手が出る → コネクションの確立 → 会話(一連のデータの流れ)がセッション → 会話が終わるとセッションの切断 → 電話を切るとコネクションの切断。
+Phone call example: you call and the other person answers → the connection is established → the conversation (a series of data) is the session → the conversation ends, ending the session → you hang up, ending the connection.
 
-## TCPセグメンテーションとMSS
-データを送る時、一度に運べる量には限りがあるため、**分割 → 送信 → 再構成**する。これを**順序制御**という。
+## TCP segmentation and MSS
+Since there is a limit to how much can be carried at once, data is **split → sent → reassembled**. This is called **sequencing**.
 
-- **TCPセグメンテーション**: 分割すること(トランスポート層でデータを分割し、TCPセグメントを生み出す)。
-- **MSS**(Maximum Segment Size): 一度に運べる量(TCPセグメントとして1回に送信できる最大データ量)。
+- **TCP segmentation**: splitting the data (the transport layer splits the data and creates TCP segments).
+- **MSS** (Maximum Segment Size): the amount that can be carried at once (the maximum amount of data that can be sent in one TCP segment).
 
-### (復習)IPフラグメンテーション
-MTU(一度に伝送できる最大サイズ)を超えるデータは**IPフラグメンテーション**で分割される。
-例: MTU=1200バイトの経路に2800バイトを送りたい場合、ルータが1200/1200/400バイトに分割(フラグメント処理)する。各パケットには**識別子・フラグ・フラグメントオフセット**がつき、宛先PCは同一の識別子を持つパケットをフラグメントオフセットでくっつけて元に戻す。
-ただしフラグメンテーションは全てのノードで分割/再構成処理が走るため効率が悪く、**現在ではほとんど使われていない**。
+### (Review) IP fragmentation
+Data larger than the MTU (the maximum size that can be sent at once) is split by **IP fragmentation**.
+Example: to send 2800 bytes over a path with MTU = 1200 bytes, a router splits it into 1200/1200/400 bytes (fragmentation). Each packet gets an **identification, flags and a fragment offset**, and the destination PC joins the packets with the same identification in fragment-offset order to restore the original.
+However, fragmentation makes every node split and reassemble, which is inefficient, so **it is hardly used today**.
 
-### TCPセグメンテーションとMSS
-トランスポート層は**端末間の通信経路**、データリンク層は**機器間のリンク**。あらかじめ経路上のどのMTUにも引っかからない小さなサイズにTCPセグメントを分割しておけば、IPフラグメンテーションは起きない。
+### TCP segmentation and MSS
+The transport layer handles **the path between end hosts**; the data link layer handles **the link between devices**. If TCP segments are split in advance into a size small enough for every MTU on the path, IP fragmentation does not happen.
 
-- MSSは**3ウェイハンドシェイクで決定**される。SYNのTCPヘッダのオプションに、自分が希望するMSSを書いて送る。
-- 経路上のルータがオプションのMSSを見て、自分の方が小さければ**小さい方に書き換え**て転送する。
-- 例: PC(MSS 1400) → ルータ(1200) → PC(MSS 1300)の場合、SYNでMSS 1400希望 → ルータで1200に書き換え → MSSは1200に決定。逆向きも1300希望 → 1200に書き換え → 1200に決定。
+- The MSS is **decided in the 3-way handshake**. Each side writes the MSS it wants in the options of the SYN's TCP header.
+- A router on the path looks at the MSS option and, if its own is smaller, **rewrites it to the smaller value** before forwarding.
+- Example: PC (MSS 1400) → router (1200) → PC (MSS 1300). The SYN asks for MSS 1400 → the router rewrites it to 1200 → the MSS is 1200. In the other direction, 1300 is requested → rewritten to 1200 → 1200.
 
-#### MSSとMTUの関係
-- MSSはほとんどの場合**MTU − 40**で設定される。(**MTU: 1500 / MSS: 1460 が王道**。※1500はEthernetの最大許容サイズ)
-- MTUはフレームのデータ部分(ヘッダとトレーラは含まない)で最大1500バイト。MSSはセグメントのデータ部分(ヘッダは含まない)で最大1460バイト。
-- 差の40バイトは**IPヘッダ + TCPヘッダ**(最小で各20バイト)。
+#### MSS and MTU
+- The MSS is almost always set to **MTU − 40**. (**MTU 1500 / MSS 1460 is the classic pair.** 1500 is Ethernet's maximum.)
+- The MTU is the data part of a frame (headers and trailer not included), up to 1500 bytes. The MSS is the data part of a segment (header not included), up to 1460 bytes.
+- The 40-byte difference is the **IP header + TCP header** (at least 20 bytes each).
 
-#### まとめ
-- TCPセグメントとして1回に送信できる最大データ量を**MSS**(Maximum Segment Size)と言う。
-- MSSは3ウェイハンドシェイクで決定される。経路上のMTUの最小値を元にして算出される。
-- TCPにおいてデータをMSSのサイズに分割し、TCPセグメントを生み出すことを**TCPセグメンテーション**と言う。
-- MSS値が適切に決められていればIPフラグメンテーションは起きない。
+#### Summary
+- The maximum amount of data that can be sent in one TCP segment is the **MSS** (Maximum Segment Size).
+- The MSS is decided in the 3-way handshake, based on the smallest MTU on the path.
+- Splitting data into MSS-sized pieces in TCP to create TCP segments is **TCP segmentation**.
+- If the MSS is set properly, IP fragmentation does not happen.
 
-## シーケンス番号
-分割したデータを受信側で**どうやって組み立てる**のか。
-元のデータ全体(例: 100tのロボット)のうち「何番目から何t分」という**手がかり(札)**を各データに付けて送る。受信側はその手がかりを基に正しい順に再構成する。
+## Sequence numbers
+How does the receiver **reassemble** the split data?
+Each piece is sent with a **clue (tag)** saying "from which position, how much" of the original whole (e.g. a 100-ton robot). The receiver uses these clues to reassemble the pieces in the right order.
 
-この手がかりを**シーケンス番号**といい、送信側のTCPセグメンテーション(分割作業)の時に付与される。
+This clue is called the **sequence number**, and it is added during the sender's TCP segmentation (splitting).
 
-### シーケンス番号の付け方
-例: 送信データ10バイト、MSS 3バイトの場合。
-1. 送信データの各バイトに連番を振る。最初に送りたいデータ(1バイト目)にはランダムの値(例: 100)を付ける(この初期値は3ウェイハンドシェイクで決定)。
-2. MSSごとに分割する(3 / 3 / 3 / 2バイト)。
-3. 分割単位の先頭の番号がそのセグメントのシーケンス番号になる(100 / 103 / 106 / 109)。
+### How sequence numbers are assigned
+Example: 10 bytes of data, MSS 3 bytes.
+1. Number each byte of the data consecutively. The first byte gets a random value (e.g. 100) (this initial value is decided in the 3-way handshake).
+2. Split by MSS (3 / 3 / 3 / 2 bytes).
+3. The number at the start of each piece becomes that segment's sequence number (100 / 103 / 106 / 109).
 
-受信ホストはシーケンス番号の若い順に組み立てる。
+The receiving host assembles them in ascending order of sequence number.
 
-> **次に受け取るデータのシーケンス番号 = 受け取ったデータのシーケンス番号 + 受け取ったデータのサイズ(長さ)**
-> 例: 100 + 3 = 103
+> **Sequence number of the next data = sequence number of the received data + size (length) of the received data**
+> e.g. 100 + 3 = 103
 
-## シーケンス番号とACK番号の初期値
-- **シーケンス番号**: 送信元⇒宛先に送信する、分割データが元データと比較してどの位置にあるかを示す番号。送信時に分割されたデータはこれを手がかりに再構成される。
-- **確認応答番号(ACK番号)**: 宛先⇒送信元に返信する、次に受信したいデータのシーケンス番号を送信元に示す番号。送信元はこれを受け取ると「この直前までのデータは送信が成功した」と理解する。
+## Initial sequence and ACK numbers
+- **Sequence number**: sent from source ⇒ destination; shows where the piece sits within the original data. Split data is reassembled using it.
+- **Acknowledgement number (ACK number)**: sent back from destination ⇒ source; tells the source the sequence number of the data wanted next. On receiving it, the source understands "everything up to just before this was sent successfully".
 
-どちらも**3ウェイハンドシェイクにおいては特殊な使い方**をされる。送信元・宛先は、内部にシーケンス番号とACK番号を保持している。
+Both are **used in a special way in the 3-way handshake**. The source and destination each keep a sequence number and an ACK number internally.
 
-### 3ウェイハンドシェイクでの初期値の決まり方
-(例: Aのシーケンス番号の初期値を1000、Bのを2000とする)
-1. **A→B(SYN:1)**: 送信前準備として自分のシーケンス番号にランダムの値(1000)を設定し、SYNセグメントにセットして送信。
-2. **B側の処理**: 受け取ったシーケンス番号(1000)を自身のACK番号に格納する。また接続要求(SYN:1)を送るため、シーケンス番号にランダムの値(2000)を設定。ACK番号には「**受け取ったシーケンス番号 + 1**」(1001)を設定する。
-3. **B→A(ACK:1 / SYN:1)**: シーケンス番号2000、ACK番号1001で送信。
-4. **A側の処理**: 受け取ったACK番号が自分が送ったシーケンス番号+1であることを確認し、接続承認を確認。受け取ったシーケンス番号(2000)を自身のACK番号に格納し、ACK番号を「受け取ったシーケンス番号 + 1」(2001)にする。シーケンス番号は1001。
-5. **A→B(ACK:1)**: シーケンス番号1001、ACK番号2001で送信。Bは受け取ったACK番号が自分が送ったシーケンス番号+1であることを確認。
+### How the initial values are decided in the 3-way handshake
+(Example: A's initial sequence number is 1000 and B's is 2000.)
+1. **A→B (SYN:1)**: as preparation, A sets its sequence number to a random value (1000), puts it in the SYN segment and sends it.
+2. **On B**: B stores the received sequence number (1000) as its ACK number. To send its own connection request (SYN:1), it sets its sequence number to a random value (2000). It sets the ACK number to "**received sequence number + 1**" (1001).
+3. **B→A (ACK:1 / SYN:1)**: sent with sequence number 2000 and ACK number 1001.
+4. **On A**: A checks that the received ACK number is its own sequence number + 1, confirming the acceptance. It stores the received sequence number (2000) as its ACK number and sets the ACK number to "received sequence number + 1" (2001). Its sequence number is 1001.
+5. **A→B (ACK:1)**: sent with sequence number 1001 and ACK number 2001. B checks that the received ACK number is its own sequence number + 1.
 
-結果、A側はシーケンス番号1001、ACK番号2001、B側はシーケンス番号2001、ACK番号1001で後続のデータ通信に引き継がれる。
-つまり3ウェイハンドシェイクは接続準備だけでなく、**シーケンス番号の初期値を決める**という役割も持つ。
+As a result, A continues with sequence number 1001 and ACK number 2001, and B with sequence number 2001 and ACK number 1001, for the following data transfer.
+So the 3-way handshake not only prepares the connection but also **decides the initial sequence numbers**.
 
-#### まとめ
-3ウェイハンドシェイクにおいてシーケンス番号とACK番号は以下のルールで決まる。(送信元をA、宛先をBとする)
-1. A→B 接続要求(SYN:1)を送る際、シーケンス番号にランダムな値を設定。
-2. B→A 接続要求に応える(ACK:1)際、ACK番号に「受け取ったシーケンス番号+1」を設定。接続要求(SYN:1)を送り返すため、シーケンス番号にはランダムな値を設定。
-3. A→B 受け取ったACK番号が「送信したシーケンス番号+1」であることから接続承認を確認。接続要求に応える(ACK:1)ため、ACK番号に「受け取ったシーケンス番号+1」を設定。
-4. 3ウェイハンドシェイクはその後で通信に用いるシーケンス番号の初期値を決定する役割も持つ。
+#### Summary
+In the 3-way handshake, the sequence and ACK numbers follow these rules (A is the source, B the destination):
+1. A→B: when sending the connection request (SYN:1), set the sequence number to a random value.
+2. B→A: when answering the request (ACK:1), set the ACK number to "received sequence number + 1". To send its own connection request (SYN:1), set the sequence number to a random value.
+3. A→B: confirm the acceptance because the received ACK number is "sent sequence number + 1". To answer the request (ACK:1), set the ACK number to "received sequence number + 1".
+4. The 3-way handshake also decides the initial sequence numbers used in later communication.
 
-## データの転送(順序制御)
-例: 3ウェイハンドシェイクで決定した初期シーケンス番号 1001 / 初期ACK番号 2001、MSS 1400。送信データ3500バイト。
+## Data transfer (sequencing)
+Example: initial sequence number 1001 / initial ACK number 2001 decided in the 3-way handshake, MSS 1400. 3500 bytes of data to send.
 
-1. **TCPセグメンテーション**(MSS=1400)で 1400 / 1400 / 700バイトに分割。それぞれにシーケンス番号 **1001 / 2401 / 3801** が付く。(1001+1400=2401、2401+1400=3801)
-2. 送信元は1つ目のセグメントのシーケンス番号に1001、ACK番号に2001(3ウェイハンドシェイクで決めた値)をセットして送信。
-3. 宛先は受信すると**応答用セグメント**(データなし・サイズ0 / ACK:1)を生成する。
-   - シーケンス番号: 受信したセグメントのACK番号をそのままセット(2001)
-   - ACK番号: 受信したセグメントのシーケンス番号 + 受信データサイズ = 1001+1400 = **2401**(=次に送ってほしいシーケンス番号)
-4. 送信元は応答を受け取って「送信成功」と判断し、ACK番号(2401)を見て次に送るデータを2401番のセグメントに決める。以降も同様に繰り返す。
-5. 最後のセグメント(3801+700)に対する応答はACK番号4501となり、もう送るデータがないので終了。
+1. **TCP segmentation** (MSS = 1400) splits it into 1400 / 1400 / 700 bytes, with sequence numbers **1001 / 2401 / 3801**. (1001+1400=2401, 2401+1400=3801)
+2. The source sends the first segment with sequence number 1001 and ACK number 2001 (the values decided in the 3-way handshake).
+3. On receiving it, the destination creates a **reply segment** (no data, size 0 / ACK:1):
+   - Sequence number: the ACK number of the received segment, as is (2001)
+   - ACK number: sequence number of the received segment + size of the received data = 1001+1400 = **2401** (= the sequence number it wants next)
+4. The source receives the reply, judges "sent successfully", and looks at the ACK number (2401) to choose segment 2401 as the next to send. The same repeats.
+5. The reply to the last segment (3801+700) has ACK number 4501, and since there is no more data to send, it ends.
 
-**順序制御によるデータの転送におけるポイント**
-- 送信元ホストは1番目に送るデータのシーケンス番号およびACK番号に、3ウェイハンドシェイクで決めた値をそれぞれ設定する。
-- 宛先ホストはデータを受信すると確認応答用のセグメント(サイズ:0 / ACK:1)を送り返す。
-- 送信元ホストも宛先ホストも、データを送り返す際は以下のルールでシーケンス番号とACK番号を設定する。
-  - シーケンス番号: 送られてきたACK番号
-  - ACK番号: 送られてきたシーケンス番号 + 送られてきたデータサイズ
+**Key points of data transfer with sequencing**
+- The source host sets the sequence number and ACK number of the first data to the values decided in the 3-way handshake.
+- When the destination host receives data, it sends back an acknowledgement segment (size 0 / ACK:1).
+- When either host sends data back, it sets the numbers as follows:
+  - Sequence number: the ACK number it received
+  - ACK number: the sequence number it received + the size of the data it received
 
-## アクシデントへの対応(再送制御)
-データが宛先に届けられない、または確認応答が迷子になって届かない、データが壊れていて確認応答を返さない、といったアクシデントが起こりうる。
+## Handling accidents (retransmission control)
+Accidents can happen: data does not reach the destination, the acknowledgement gets lost, or the data is corrupted and no acknowledgement is returned.
 
-- 確認応答を受信できない場合、送信元はそのデータの転送は失敗したとしてもう一度送りなおす。(**再送制御**)
-- TCPでは「この時間待っても応答がなければ送信失敗とみなして再送する」という**再送タイマー**が設定される。この待機時間はネットワークによって異なり、具体的には3ウェイハンドシェイクの際に最適な時間を算出・設定する。
-- 一定回数再送しても確認応答の受信がない場合、送信元は接続を強制終了する。
+- If no acknowledgement is received, the source treats the transfer as failed and sends the data again (**retransmission control**).
+- TCP sets a **retransmission timer**: "if no reply arrives within this time, treat it as failed and resend". The waiting time depends on the network; the best time is calculated and set during the 3-way handshake.
+- If no acknowledgement arrives after a certain number of retries, the source forcibly closes the connection.
 
-## 送信の効率化(ウィンドウ制御)
-1セグメントごとに応答を待ってから送信していては通信が遅くなってしまう。
+## Sending efficiently (window control)
+Waiting for a reply after every single segment makes communication slow.
 
-**ウィンドウ制御**: 応答を待たずに次々と送信するための技術。
+**Window control**: a technique for sending one segment after another without waiting for replies.
 
-### バッファとウィンドウサイズ
-- 受信側にデータを一時保存できる領域(**バッファ**)を持たせることで通信速度をUPできる。受信側はバッファに溜まったデータを順次処理していく。
-- **ウィンドウサイズ**は受信可能なバッファ領域のサイズ(TCPヘッダのウィンドウサイズフィールド)。初期ウィンドウサイズは**3ウェイハンドシェイクで送信元へと伝えられる**。
+### Buffers and window size
+- Giving the receiver an area to store data temporarily (a **buffer**) speeds up communication. The receiver processes the data in the buffer in order.
+- The **window size** is the size of the buffer space available to receive (the window size field of the TCP header). The initial window size is **sent to the source during the 3-way handshake**.
 
-### スライディングウィンドウ
-例: MSS 1000、バッファ(ウィンドウサイズ)3000バイトの場合。
-- 送信元は3000バイト分(3セグメント)を確認応答なしで連続して送信できる。この送信可能な範囲が**ウィンドウ**。ウィンドウ外のデータは待機中。
-- 送信したセグメントは確認応答待ちの状態になる。
-- 確認応答が返ってきたセグメントは用済みになり、ウィンドウが1つ後ろにずれて、次のセグメントが送信可能になる。この動きを**スライディングウィンドウ**という。
-- 確認応答待ちのセグメントは再送の可能性があるため、まだウィンドウ内に残しておく。
+### Sliding window
+Example: MSS 1000, buffer (window size) 3000 bytes.
+- The source can send 3000 bytes (3 segments) in a row without acknowledgements. This sendable range is the **window**. Data outside the window waits.
+- Sent segments wait for acknowledgement.
+- A segment whose acknowledgement comes back is done; the window shifts back by one, and the next segment can be sent. This movement is called a **sliding window**.
+- Segments waiting for acknowledgement may need to be resent, so they stay inside the window.
 
-**ウィンドウ制御**: ウィンドウと呼ばれる送信可能なサイズ幅を管理しつつ、確認応答を待たずに次々とデータを送信する送信側の機能のことをウィンドウ制御と言う。
+**Window control**: the sender-side function that sends data one after another without waiting for acknowledgements, while managing the sendable width called the window.
 
-## 適切な送信量を調整(フロー制御/輻輳制御)
-### フロー制御(流量制御)
-受信側が高負荷でバッファが溢れそうな時、確認応答のウィンドウサイズを小さくして(例: 3000→1000)送信元に伝える。送信元はウィンドウを狭めて送信を抑制する。
+## Adjusting the amount sent (flow control / congestion control)
+### Flow control
+When the receiver is under heavy load and its buffer is about to overflow, it reduces the window size in its acknowledgements (e.g. 3000 → 1000) and tells the source. The source narrows its window and sends less.
 
-**フロー制御(流量制御)**: 高負荷で処理がもたつきバッファが溢れそうな時などにウィンドウサイズを調整することで受信側が送信側の送信量をコントロールする機能。
+**Flow control**: the function by which the receiver controls the amount the sender sends, by adjusting the window size, for example when it is overloaded and its buffer is about to overflow.
 
-(ウィンドウ制御は**送信側**の機能、フロー制御は**受信側**の機能。)
+(Window control is a **sender-side** function; flow control is a **receiver-side** function.)
 
-### 輻輳制御
-受信側のバッファが5000あっても、他のコンピュータからのデータ受信などで実際の空きは2000しかない、ということがありうる。送信側はそれを知らないため、ウィンドウサイズ分(5000)を一気に送ると**輻輳**が発生しうる。
+### Congestion control
+Even if the receiver's buffer is 5000, only 2000 may actually be free because it is receiving data from other computers. The sender doesn't know this, so sending the whole window (5000) at once can cause **congestion**.
 
-(復習: **輻輳**=大量データ通信などが原因でネットワークが混雑し、データ通信が困難になること。**ジッタ**=信号が想定より早くor遅く宛先に到着すること。データの変質・劣化を引き起こし、音声や映像の乱れなどを引き起こす。)
+(Review: **congestion** = the network becomes crowded, for example by large data transfers, and communication becomes difficult. **Jitter** = signals arrive earlier or later than expected. It degrades data and causes broken audio and video.)
 
-**輻輳制御**: ウィンドウサイズ分一気に送ってしまうと受信側の状況によっては処理しきれずに輻輳(ネットワーク上の混雑)を起こしてしまうことがあるため、慎重にデータを送信していく機能。
+**Congestion control**: sending the whole window at once may overwhelm the receiver and cause congestion (crowding on the network), so this function sends data carefully.
 
-#### 輻輳ウィンドウと動き
-- ウィンドウの中にさらに**輻輳ウィンドウ**という窓を設ける。輻輳ウィンドウは**送信側が**調整する、送信量調整用のウィンドウ。(普通のウィンドウサイズは受信側が伝える)
-- 輻輳ウィンドウの外は、普通のウィンドウ内でも送信待ちになる。
-- まず1セグメントだけ送って様子を見る。確認応答が1つ返ってきたら、**受け取った確認応答のセグメントのサイズ分だけ輻輳ウィンドウを拡張**する。
-- 確認応答が2つ返ってきたら2セグメント分拡張して4セグメントを送信、というように 1→2→4→8 と倍々に増えていく。
-- 輻輳ウィンドウはウィンドウサイズ(最大)を超えない。
-- 輻輳が発生して確認応答が来ない(タイムアウト)場合は、輻輳ウィンドウを初期値(1セグメント)に戻してから送信を再開する。
+#### Congestion window and how it moves
+- Inside the window, another window called the **congestion window** is set. The congestion window is adjusted **by the sender** to control the amount sent. (The normal window size is announced by the receiver.)
+- Data outside the congestion window waits, even if it is inside the normal window.
+- First, send just one segment and see what happens. When one acknowledgement comes back, **extend the congestion window by the size of the acknowledged segment**.
+- When two acknowledgements come back, extend by two segments and send four, and so on: it doubles 1 → 2 → 4 → 8.
+- The congestion window never exceeds the (maximum) window size.
+- If congestion occurs and acknowledgements don't arrive (timeout), the congestion window is reset to its initial value (1 segment) before sending resumes.
 
-#### スロースタート
-輻輳制御の中心機能。最初は輻輳ウィンドウを1セグメント分で送信し、徐々に輻輳ウィンドウを広げていく(=送信量を増やしていく)ことで受信側の輻輳を防ぐ。輻輳ウィンドウは1→2→4→8と倍々に大きくなっていく。タイムアウトが起こると輻輳ウィンドウを初期値(1セグメント分)に戻してから送信を再開する。
+#### Slow start
+The core function of congestion control. It starts with a congestion window of 1 segment and gradually widens it (= increases the amount sent), preventing congestion at the receiver. The congestion window doubles 1 → 2 → 4 → 8. On a timeout, it is reset to the initial value (1 segment) before sending resumes.
 
-## コネクションの終了
-制御ビットの**FIN**を使い、3ウェイハンドシェイクと同様に以下の3ステップで行われる。(送信元をA、宛先をBとする)
-1. A→B: 接続終了要求を伝えるため、**FIN:1**でセグメントを送信する。
-2. B→A: 接続終了承認 & B→Aの接続終了要求を伝えるため、**ACK:1 / FIN:1**でセグメントを送り返す。
-3. A→B: 接続終了承認を伝えるため、**ACK:1**でセグメントを更に送り返す。
+## Closing the connection
+It uses the **FIN** control bit and, like the 3-way handshake, takes three steps (A is the source, B the destination):
+1. A→B: send a segment with **FIN:1** to request closing the connection.
+2. B→A: send back a segment with **ACK:1 / FIN:1** to accept and to request closing the B→A connection.
+3. A→B: send back a segment with **ACK:1** to accept.
 
-これで双方向の接続終了となる。
+The connection is now closed in both directions.
 
 ## UDP
-**UDP**(**User Datagram Protocol**)はTCPのようなコネクション・送信データの制御や管理といった概念が一切なく、指定されたポート番号に何もせずにデータを送るプロトコル。この通信方式は**コネクションレス型**と呼ばれる。
+**UDP** (**User Datagram Protocol**) has none of TCP's concepts of connections or of controlling and managing the data sent; it simply sends data to the given port number. This method is called **connectionless**.
 
-- UDPは信頼性を考慮しない**ベストエフォート型**の通信とも言える。信頼性が必要ならば上位のアプリケーション層で補うしかない。
-- UDPヘッダは非常に単純な構造であり、TCPとは扱うデータの性質も異なるため、UDPで扱うデータの単位は**データグラム**と呼ばれる。
-- **オーバーヘッド**(データ転送に付随して発生する処理負荷)が小さいため処理スピードが高速になる。そのため、IP電話やストリーミング、分割の不要な小さいデータの転送などで活用される。
+- UDP is a **best-effort** method that does not consider reliability. If reliability is needed, the upper application layer must provide it.
+- The UDP header is very simple, and the nature of the data it handles differs from TCP, so the unit of data in UDP is called a **datagram**.
+- Its **overhead** (processing load that comes with data transfer) is small, so it is fast. It is used for IP phones, streaming, and transferring small data that doesn't need splitting.
 
-### UDPヘッダ(データグラム)
-UDPヘッダのフォーマット:
-- 送信元ポート(16) / 宛先ポート(16)
-- 長さ(16): UDPヘッダ+データのサイズ(バイト単位)
-- チェックサム(16)
+### UDP header (datagram)
+UDP header format:
+- Source port (16) / destination port (16)
+- Length (16): size of the UDP header + data (in bytes)
+- Checksum (16)
 
-※何もしないと言っても、転送の過程でデータが壊れていないか程度のチェックは行う。
+※ Even though it "does nothing", it does check whether the data was corrupted on the way.
 
-### (復習)TCP/IPにおけるPDU
-TCP/IPにおいてもカプセル化/非カプセル化の概念は存在する。PDUはヘッダを付加したプロトコルによって名称が異なる。
+### (Review) PDUs in TCP/IP
+TCP/IP also has encapsulation / decapsulation. The name of a PDU depends on the protocol whose header was added.
 
-| レイヤ | PDU |
+| Layer | PDU |
 | --- | --- |
-| アプリケーション層 | メッセージ |
-| トランスポート層(UDPの場合) | **UDPデータグラム** |
-| インターネット層 | **パケット**(IPデータグラム) |
-| リンク層 | **フレーム** |
+| Application layer | Message |
+| Transport layer (with UDP) | **UDP datagram** |
+| Internet layer | **Packet** (IP datagram) |
+| Link layer | **Frame** |
 
-## TCPとUDPの比較
-| | TCP(信頼性を重視) | UDP(スピードを重視) |
+## TCP vs. UDP
+| | TCP (reliability first) | UDP (speed first) |
 | --- | --- | --- |
-| 通信方式 | コネクション型(信頼性が高い) | コネクションレス型(信頼性が低い/ベストエフォート) |
-| コネクション | 確立・終了を行う | 概念がない |
-| 制御 | 通信の品質管理機能・回復機能を持ち、ウィンドウ制御や輻輳制御で柔軟な通信が可能 | 通信の制御を行わず、多少のデータ欠損も厭わない |
-| オーバーヘッド | 大きい(高速性が低い) | 小さい(高速性が高い) |
-| データの単位 | セグメント | データグラム |
-| ヘッダ | シーケンス番号をはじめ、ヘッダで様々な情報を扱う | 非常に単純な構造 |
-| 用途 | メールやファイル転送など、品質を求める通信 | IP電話やストリーミングなど、速度を求める通信 |
+| Method | Connection-oriented (reliable) | Connectionless (unreliable / best effort) |
+| Connection | Established and closed | No such concept |
+| Control | Has quality management and recovery; flexible communication with window and congestion control | No control; tolerates some data loss |
+| Overhead | Large (slower) | Small (faster) |
+| Unit of data | Segment | Datagram |
+| Header | Handles a lot of information, starting with the sequence number | Very simple |
+| Use | Communication that needs quality, such as mail and file transfer | Communication that needs speed, such as IP phones and streaming |

@@ -1,80 +1,82 @@
+**English** | [日本語](level9_ja.md)
+
 # Level9
 ![image](../assets/level9.png)
 
-Level9はこれまでの内容を組み合わせた**総合演習**。新しく出てくる概念は**プライベートIPアドレス**くらいで、他はLevel8までの知識で解ける。
+Level9 is a **comprehensive exercise** that combines everything so far. The only new concept is **private IP addresses**; the rest can be solved with what you learned up to Level8.
 
-## プライベートIPアドレス
-IPアドレスには、**家庭や会社の内部ネットワークだけで使う専用の範囲**がある。これを**プライベートIPアドレス**という。
+## Private IP addresses
+Some IP address ranges are **reserved for use only inside home or company networks**. These are **private IP addresses**.
 
-| 範囲 | CIDR |
+| Range | CIDR |
 | --- | --- |
-| 10.0.0.0 〜 10.255.255.255 | 10.0.0.0/8 |
-| 172.16.0.0 〜 172.31.255.255 | 172.16.0.0/12 |
-| 192.168.0.0 〜 192.168.255.255 | 192.168.0.0/16 |
+| 10.0.0.0 to 10.255.255.255 | 10.0.0.0/8 |
+| 172.16.0.0 to 172.31.255.255 | 172.16.0.0/12 |
+| 192.168.0.0 to 192.168.255.255 | 192.168.0.0/16 |
 
-プライベートIPアドレスは、世界中の家庭や会社で**同じアドレスが使い回されている**。そのため、インターネットは「192.168.87.3宛て」と言われても**どこの192.168.87.3なのか判断できない**。
-したがって、**インターネットはプライベートIPアドレス宛てのパケットを転送しない**。
+Private IP addresses are **reused by homes and companies all over the world**. So when the Internet is told "to 192.168.87.3", it **can't tell which 192.168.87.3 is meant**.
+Therefore **the Internet does not forward packets addressed to private IP addresses**.
 
-インターネットと通信するホストのネットワークには、プライベート以外のアドレス(**グローバルIPアドレス**)を使う必要がある。
-プライベートIPアドレスのまま設定すると、ログに以下のように表示され、帰りの経路が作れない。
+Networks of hosts that talk to the Internet must use non-private addresses (**public / global IP addresses**).
+If you leave them private, the log shows the following and no return path can be made:
 ```
 Reverse way: I -> A (192.168.87.3)
 on I: packet accepted
 private subnets not routed over internet
 ```
 
-**似ているアドレスに注意**：193.168.x.xは192.168.0.0/16の範囲外なので、グローバルIPアドレスとして使える。
+**Watch out for look-alikes**: 193.168.x.x is outside 192.168.0.0/16, so it can be used as a public IP address.
 
-## インターネットのルートにdefaultを使えない理由
-インターネットのテーブルのゲートウェイは全て163.172.250.12(R12)なので、「全て`default`にまとめて1行にすればよいのでは」と考えたくなる。しかしこれはできない。
+## Why the Internet's routes can't use `default`
+Every gateway in the Internet's table is 163.172.250.12 (R12), so it's tempting to merge them into one `default` line. But that doesn't work.
 
-**① シミュレータが受け付けない**
+**① The simulator rejects it**
+It is judged as:
 ```
 invalid default route on internet I
 ```
-と判定される。
 
-**② 現実にありえない設定**
-インターネットにとって、R1は**数多くある出入り口の1つ**にすぎない。`default => R12`は「世界中の全ての宛先がR1の先にある」という意味になってしまう。インターネットには「**このネットワーク宛てだけはこっち**」と具体的な範囲で教える([Level6](level6.md)参照)。
+**② It's impossible in reality**
+For the Internet, R1 is just **one of many gateways**. `default => R12` would mean "every destination in the world is beyond R1". Tell the Internet a specific range: "**only this network goes that way**" (see [Level6](level6.md)).
 
-**③ ループが発生する**
-R1は`0.0.0.0/0 => 163.172.250.1`でインターネットにパケットを渡す。もしインターネットも`default => R1`だと、存在しない宛先(例：99.99.99.99)宛てのパケットは
-1. R1：知らない宛先 → インターネットへ
-2. インターネット：知らない宛先 → R1へ
-3. R1：知らない宛先 → インターネットへ……
+**③ It creates a loop**
+R1 hands packets to the Internet with `0.0.0.0/0 => 163.172.250.1`. If the Internet also had `default => R1`, a packet for a nonexistent destination (e.g. 99.99.99.99) would
+1. R1: unknown destination → to the Internet
+2. Internet: unknown destination → to R1
+3. R1: unknown destination → to the Internet ...
 
-と**永遠に往復**してしまう。
+and **bounce back and forth forever**.
 
-行数を減らしたい場合は、defaultではなく**経路集約**([Level8](level8.md)参照)を使い、自分たちのネットワークを含む具体的な範囲で書く。
+To reduce the number of lines, use **route aggregation** (see [Level8](level8.md)) instead of `default`, writing a specific range that contains your networks.
 
-## ログの読み方
-画面右側(または右下)に、Goalごとのパケットの動きが**ログ**として表示される。KOの原因を探すときは、ここで**どの機器で止まったか**を確認するとよい。
+## Reading the logs
+On the right (or bottom right) of the screen, the packet movement for each goal is shown as a **log**. When looking for the cause of a KO, check here **which device the packet stopped at**.
 
-| ログの表示 | 意味 |
+| Log message | Meaning |
 | --- | --- |
-| `destination IP reached` | 宛先に届いた |
-| `route match 0.0.0.0/0` | テーブルのその行に一致した |
-| `destination does not match any route` | テーブルのどの行にも一致しない(経路がない) |
-| `route match but no interface for gateway ...` | 行には一致したが、ゲートウェイがどのinterfaceの隣にもいない |
-| `private subnets not routed over internet` | プライベートIPアドレス宛てはインターネットで転送されない |
-| `invalid default route on internet I` | インターネットのテーブルに`default`は使えない |
+| `destination IP reached` | Reached the destination |
+| `route match 0.0.0.0/0` | Matched that line of the table |
+| `destination does not match any route` | Matched no line of the table (no route) |
+| `route match but no interface for gateway ...` | Matched a line, but the gateway isn't next to any interface |
+| `private subnets not routed over internet` | Packets for private IP addresses aren't forwarded over the Internet |
+| `invalid default route on internet I` | `default` can't be used in the Internet's table |
 
-## 進め方
-Level8と同じく、**全体を一度に考えず、1つずつ**解く。ただし、IPアドレスとマスクを後から変えると、それを指しているゲートウェイやテーブルの行も全て直す必要がある。手戻りを減らすため、**Goalを解く前にネットワークの地図を作る**。
+## How to proceed
+As in Level8, **don't think about everything at once; solve one at a time**. But if you change IP addresses and masks later, every gateway and table line pointing to them must be fixed too. To reduce rework, **make a map of the networks before solving the goals**.
 
-1. **固定値**(編集できない欄)を全て書き出し、条件を読み取る
-2. **ネットワークの地図**を作る(区間ごとのネットワークアドレス/CIDRを決める)
-3. **Goalを簡単な順に1つずつ**、一直線にして行きと帰りを確認し、テーブルの行を足していく
+1. Write out all **fixed values** (fields you can't edit) and read the conditions from them
+2. Make a **network map** (decide the network address/CIDR of each section)
+3. Take **the goals one at a time, easiest first**, as straight lines; check both directions and add table lines
 
-| 設定 | 後から変えたときの影響 |
+| Setting | Impact of changing it later |
 | --- | --- |
-| IPアドレス・マスク | 大きい(ゲートウェイ・テーブルも直す必要がある) |
-| テーブルの行 | 小さい(行を足す・宛先を広げるだけのことが多い) |
+| IP address / mask | Large (gateways and tables must be fixed too) |
+| Table lines | Small (often just adding a line or widening a destination) |
 
-## 解説
-### 構成を確認する
+## Explanation
+### Check the setup
 ```
-                 インターネット
+                   Internet
                       │
                     (R12)
 A ─┐               │
@@ -87,68 +89,68 @@ B ─┘                      │
                             D
 ```
 
-### ① 固定値から条件を読み取る
-| 場所 | 固定値 | わかること |
+### ① Read the conditions from the fixed values
+| Where | Fixed value | What it tells us |
 | --- | --- | --- |
-| **Dのゲートウェイ** | **113.105.19.57** | **R23 = 113.105.19.57**に決まる |
-| R23のマスク | /18 | D側のネットワークは**113.105.0.0/18**(第3オクテット0〜63)。D1もこの範囲に入れる |
-| R11のマスク | /25 | A・B・R11のネットワークは/25 |
-| R21のマスク | /30 | R1-R2間は/30。R13も/30に揃える |
-| R12、R1の3行目 | 163.172.250.12/28、`0.0.0.0/0 => 163.172.250.1` | インターネット側は完成済み |
-| インターネットのゲートウェイ | 163.172.250.12 | 宛先だけを決める |
-| R2・Cのテーブルの宛先 | 0.0.0.0/0 | ゲートウェイだけを決める |
+| **D's gateway** | **113.105.19.57** | **R23 = 113.105.19.57** |
+| R23's mask | /18 | The D side network is **113.105.0.0/18** (third octet 0–63). D1 goes in this range too |
+| R11's mask | /25 | The A / B / R11 network is /25 |
+| R21's mask | /30 | The R1-R2 link is /30. Set R13 to /30 too |
+| R12, R1's line 3 | 163.172.250.12/28, `0.0.0.0/0 => 163.172.250.1` | The Internet side is already done |
+| The Internet's gateways | 163.172.250.12 | Only the destinations need deciding |
+| Destinations of R2's and C's tables | 0.0.0.0/0 | Only the gateways need deciding |
 
-### ② ネットワークの地図を作る
-| 区間 | ネットワーク | 備考 |
+### ② Make the network map
+| Section | Network | Note |
 | --- | --- | --- |
-| A・B・R11 | 193.168.87.0/25 | インターネットと通信するので**グローバルIPアドレス** |
-| R13-R21 | 98.156.18.252/30 | 使用可能なのは.253と.254 |
-| R22-C | 113.105.192.0/18 | インターネットと通信するので**グローバルIPアドレス** |
-| R23-D | 113.105.0.0/18 | 固定値から決まる |
+| A, B, R11 | 193.168.87.0/25 | Talks to the Internet, so a **public IP address** |
+| R13-R21 | 98.156.18.252/30 | Usable: .253 and .254 |
+| R22-C | 113.105.192.0/18 | Talks to the Internet, so a **public IP address** |
+| R23-D | 113.105.0.0/18 | Decided by the fixed values |
 
-C側とD側は同じルータR2のinterfaceなので、範囲を重ねてはいけない([Level4](level4.md))。/18の第3オクテットのブロックサイズは256 - 192 = 64なので、D側が0〜63、C側が192〜255となり重ならない。
+The C side and D side are interfaces of the same router R2, so their ranges must not overlap ([Level4](level4.md)). The block size of /18 in the third octet is 256 - 192 = 64, so the D side is 0–63 and the C side is 192–255, with no overlap.
 
-また、C側とD側は両方とも**113.105.0.0/16の中に収まる**。これにより、R1とインターネットのテーブルでは**1行にまとめて**書ける(経路集約)。
+Also, the C and D sides both **fit inside 113.105.0.0/16**. This lets R1's and the Internet's tables **cover both in one line** (route aggregation).
 
 ```
 113.105.0.0/16
- ├ 113.105.0.0/18   (第3オクテット0〜63)    D側
- └ 113.105.192.0/18 (第3オクテット192〜255) C側
+ ├ 113.105.0.0/18   (third octet 0–63)     D side
+ └ 113.105.192.0/18 (third octet 192–255)  C side
 ```
 
-### ③ Goalを1つずつ解く
-**Goal 1：A ↔ B**
+### ③ Solve the goals one at a time
+**Goal 1: A ↔ B**
 ```
 A ─ switch S ─ B
 ```
-AとBは同じネットワークにいるので、**テーブルは使わず**直接届く。同じネットワークに設定するだけ。
+A and B are in the same network, so packets arrive directly **without the table**. Just put them in the same network.
 
-**Goal 2：C ↔ D**
+**Goal 2: C ↔ D**
 ```
 C ─(R22) R2 (R23)─ D
 ```
-C・Dとも`default`で隣のR2のinterfaceに渡す。R2はC・Dとも隣にいるので、テーブルを見ずに届ける([Level8](level8.md)のGoal 1と同じ)。
+C and D both hand packets to the neighboring R2 interface with `default`. Both are next to R2, so R2 delivers without the table (same as Goal 1 of [Level8](level8.md)).
 
-**Goal 4：A ↔ D、Goal 5：B ↔ C**
+**Goal 4: A ↔ D, Goal 5: B ↔ C**
 ```
 A ─(R11) R1 (R13)─(R21) R2 (R23)─ D
 B ─(R11) R1 (R13)─(R21) R2 (R22)─ C
 ```
-ルータ2台を通る([Level7](level7.md)と同じ)。
-- **R1**：C側・D側を知らない → `113.105.0.0/16 => 98.156.18.253`(R21)。経路集約で1行にまとめる
-- **R2**：A・B側を知らない → `0.0.0.0/0 => 98.156.18.254`(R13)。R2から見てR1の先にはA・B側もインターネットも全てあるので、defaultでよい
+These go through two routers (same as [Level7](level7.md)).
+- **R1**: doesn't know the C and D sides → `113.105.0.0/16 => 98.156.18.253` (R21). Route aggregation puts them in one line
+- **R2**: doesn't know the A/B side → `0.0.0.0/0 => 98.156.18.254` (R13). From R2, the A/B side and the Internet are all beyond R1, so `default` is fine
 
-**Goal 3：A ↔ インターネット、Goal 6：C ↔ インターネット**
+**Goal 3: A ↔ Internet, Goal 6: C ↔ Internet**
 ```
-A ─(R11) R1 (R12)─ インターネット
-C ─(R22) R2 (R21)─(R13) R1 (R12)─ インターネット
+A ─(R11) R1 (R12)─ Internet
+C ─(R22) R2 (R21)─(R13) R1 (R12)─ Internet
 ```
-- **行き**：A・Cは`default`、R2は`default => R13`、R1は3行目`0.0.0.0/0 => 163.172.250.1`(固定)でインターネットへ
-- **帰り**：インターネットのテーブルに、A・B側とC側の経路を書く
+- **Outbound**: A and C use `default`, R2 uses `default => R13`, and R1 uses line 3 `0.0.0.0/0 => 163.172.250.1` (fixed) to reach the Internet
+- **Return**: write routes for the A/B side and the C side in the Internet's table
   - `193.168.87.0/25 => 163.172.250.12`
-  - `113.105.0.0/16 => 163.172.250.12`(C側を含む)
+  - `113.105.0.0/16 => 163.172.250.12` (contains the C side)
 
-### 解答例
+### Example answer
 | interface | IP | Mask |
 | --- | --- | --- |
 | R11 | 193.168.87.1 | /25 |
@@ -161,32 +163,32 @@ C ─(R22) R2 (R21)─(R13) R1 (R12)─ インターネット
 | R23 | 113.105.19.57 | /18 |
 | D1 | 113.105.19.58 | 255.255.192.0 |
 
-| 機器 | 宛先 | ゲートウェイ |
+| Device | Destination | Gateway |
 | --- | --- | --- |
 | A | 0.0.0.0/0 | 193.168.87.1 (R11) |
 | B | default | 193.168.87.1 (R11) |
 | C | 0.0.0.0/0 | 113.105.193.1 (R22) |
 | D | default | 113.105.19.57 (R23) |
-| R1 (2行目) | 113.105.0.0/16 | 98.156.18.253 (R21) |
-| R1 (3行目) | 0.0.0.0/0 | 163.172.250.1 |
+| R1 (line 2) | 113.105.0.0/16 | 98.156.18.253 (R21) |
+| R1 (line 3) | 0.0.0.0/0 | 163.172.250.1 |
 | R2 | 0.0.0.0/0 | 98.156.18.254 (R13) |
-| Internet (2行目) | 193.168.87.0/25 | 163.172.250.12 |
-| Internet (3行目) | 113.105.0.0/16 | 163.172.250.12 |
+| Internet (line 2) | 193.168.87.0/25 | 163.172.250.12 |
+| Internet (line 3) | 113.105.0.0/16 | 163.172.250.12 |
 
-画像ではR1の1行目(`192.168.87.0/25 => 193.168.87.1`)とインターネットの1行目(`22.198.29.0/22`)に値が残っているが、どのGoalでも使われない行なので結果に影響しない。
+In the image, R1's line 1 (`192.168.87.0/25 => 193.168.87.1`) and the Internet's line 1 (`22.198.29.0/22`) still have values, but no goal uses those lines, so they don't affect the result.
 
-### よくあるミス
-- **インターネットと通信するホストにプライベートIPアドレスを使う**(例：A・Bを192.168.87.x、Cを10.0.0.x)：Goal 1・2のような内部の通信は通るが、インターネットからの帰りの経路がなくGoal 3・6が通らない。
-- **インターネットのテーブルに`default`を使う**：無効と判定される。
-- **R13とR21を別のネットワークにする**(例：R13を98.156.17.254/24、R21を98.156.18.253/30)：ルータ間で直接届かなくなる。
-- **R2のゲートウェイがR13と一致しない**：`route match but no interface for gateway`になる。
-- **IPアドレスを変えたのにゲートウェイ・テーブルを直し忘れる**：ネットワークを作り直したら、それを指している全ての設定を確認する。
+### Common mistakes
+- **Using private IP addresses for hosts that talk to the Internet** (e.g. A and B on 192.168.87.x, C on 10.0.0.x): internal traffic like Goals 1 and 2 passes, but there's no return path from the Internet, so Goals 3 and 6 fail.
+- **Using `default` in the Internet's table**: judged invalid.
+- **Putting R13 and R21 in different networks** (e.g. R13 = 98.156.17.254/24, R21 = 98.156.18.253/30): the routers can no longer reach each other directly.
+- **R2's gateway doesn't match R13**: you get `route match but no interface for gateway`.
+- **Changing an IP address but forgetting to fix gateways and tables**: when you rebuild a network, check every setting that points to it.
 
-### ポイントまとめ
-- **プライベートIPアドレス**(10.0.0.0/8、172.16.0.0/12、192.168.0.0/16)は、インターネットでは転送されない。インターネットと通信するネットワークには**グローバルIPアドレス**を使う。
-- インターネットのテーブルには`default`を使えない。**自分たちのネットワークだけ**を宛先に書く。
-- Goalが多いときは、**固定値 → ネットワークの地図 → Goalを1つずつ**の順で進めると手戻りが少ない。
-- 複数のネットワークを大きな範囲にまとめられるように地図を作ると、テーブルの行が少なくて済む(**経路集約**)。
-- KOの原因は**ログ**で、どの機器で止まったかを確認する。
+### Key points
+- **Private IP addresses** (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) aren't forwarded over the Internet. Use **public IP addresses** for networks that talk to the Internet.
+- `default` can't be used in the Internet's table. Write **only your own networks** as destinations.
+- With many goals, going **fixed values → network map → one goal at a time** minimizes rework.
+- Building the map so several networks fit in a larger range keeps tables short (**route aggregation**).
+- Use the **log** to find the cause of a KO: check which device the packet stopped at.
 
-関連：[Level8](level8.md)、[Level7](level7.md)、[Level6](level6.md)、[Level4](level4.md)、[TCP/IP(インターネット層)](internet.md)
+Related: [Level8](level8.md), [Level7](level7.md), [Level6](level6.md), [Level4](level4.md), [TCP/IP (Internet layer)](internet.md)

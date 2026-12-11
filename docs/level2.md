@@ -1,11 +1,13 @@
+**English** | [日本語](level2_ja.md)
+
 # Level2
 ![image](../assets/level2.png)
 
-## オクテット境界でないサブネットマスク
-Level1では255.255.255.0(/24)や255.255.0.0(/16)のように、**オクテットの区切りでネットワーク部とホスト部が分かれる**マスクだけを扱った。
-しかし実際には**ビット単位で自由に区切ることができる**。
+## Subnet masks not on octet boundaries
+Level1 only used masks such as 255.255.255.0 (/24) and 255.255.0.0 (/16), where **the network and host parts split at an octet boundary**.
+In reality, **the split can be at any bit**.
 
-| サブネットマスク | CIDR表記 | 最終オクテット(2進数) | アドレス数 | 使用可能なホスト数 |
+| Subnet mask | CIDR | Last octet (binary) | Addresses | Usable hosts |
 | --- | --- | --- | --- | --- |
 | 255.255.255.0 | /24 | 00000000 | 256 | 254 |
 | 255.255.255.128 | /25 | 10000000 | 128 | 126 |
@@ -15,65 +17,65 @@ Level1では255.255.255.0(/24)や255.255.0.0(/16)のように、**オクテッ�
 | 255.255.255.248 | /29 | 11111000 | 8 | 6 |
 | 255.255.255.252 | /30 | 11111100 | 4 | 2 |
 
-アドレス数は**2^(ホスト部のビット数)**、使用可能なホスト数はそこからネットワークアドレスとブロードキャストアドレスの2つを引いた数になる。
+The number of addresses is **2^(number of host bits)**, and the number of usable hosts is that minus 2 (the network address and the broadcast address).
 
-## 使ってはいけないアドレス
-ネットワークアドレス・ブロードキャストアドレス以外にも、ホストに割り当てられない**予約済みのアドレス**が存在する。
-- **127.0.0.0/8**：**ループバックアドレス**。自分自身を表すアドレスで、127.x.x.x宛ての通信は外に出ず自分に戻ってくる。そのため他のホストとの通信には使えない。
-- **0.0.0.0/8**：「このネットワーク」を表す特殊なアドレス。
-- **224.0.0.0〜255.255.255.255**：マルチキャスト(クラスD)や実験用(クラスE)のアドレス。
+## Addresses you must not use
+Besides network and broadcast addresses, there are **reserved addresses** that can't be assigned to hosts:
+- **127.0.0.0/8**: **loopback addresses**. They mean "myself"; traffic to 127.x.x.x never leaves the host and comes back to it, so they can't be used to talk to other hosts.
+- **0.0.0.0/8**: a special address meaning "this network".
+- **224.0.0.0 to 255.255.255.255**: multicast (class D) and experimental (class E) addresses.
 
-## 解説
-### Goal 1：host A ⇔ host B
+## Explanation
+### Goal 1: host A ⇔ host B
 | interface | IP | Mask |
 | --- | --- | --- |
-| A1 | **?**(編集可) | 255.255.255.224 (/27) (固定) |
-| B1 | 192.168.139.222 (固定) | **?**(編集可) |
+| A1 | **?** (editable) | 255.255.255.224 (/27) (fixed) |
+| B1 | 192.168.139.222 (fixed) | **?** (editable) |
 
-Level1と違い、**マスクも編集対象**になっている。
-同じネットワークに属するには、まず**マスクを揃える**必要がある。A1のマスクは固定なので、B1のマスクもそれに合わせて**255.255.255.224**にする。
+Unlike Level1, **the mask can be edited too**.
+To be in the same network, **the masks must match** first. A1's mask is fixed, so set B1's mask to **255.255.255.224** as well.
 
-/27なのでブロックサイズは256 - 224 = **32**。222は**192〜223**の区間に含まれる。
+With /27 the block size is 256 - 224 = **32**. 222 falls in the block **192–223**.
 
-- ネットワークアドレス：192.168.139.**192**
-- ブロードキャストアドレス：192.168.139.**223**
-- 使用可能なホストアドレス：192.168.139.**193** 〜 192.168.139.**222**
+- Network address: 192.168.139.**192**
+- Broadcast address: 192.168.139.**223**
+- Usable host addresses: 192.168.139.**193** to 192.168.139.**222**
 
-この範囲から、B1と重複しない(.222以外の)アドレスをA1に設定すればよい。
-192.168.139.**224**以降は別のネットワークになってしまう点に注意。
+Give A1 an address in this range that doesn't overlap with B1 (anything but .222).
+Note that 192.168.139.**224** and above belong to another network.
 
-**解答例：A1 = 192.168.139.220、B1のマスク = 255.255.255.224**
+**Example answer: A1 = 192.168.139.220, B1 mask = 255.255.255.224**
 
-### Goal 2：host C ⇔ host D
+### Goal 2: host C ⇔ host D
 | interface | IP | Mask |
 | --- | --- | --- |
-| C1 | **?**(編集可) | 255.255.255.252 (/30) (固定) |
-| D1 | **?**(編集可) | /30 (固定) |
+| C1 | **?** (editable) | 255.255.255.252 (/30) (fixed) |
+| D1 | **?** (editable) | /30 (fixed) |
 
-C1のマスクは`255.255.255.252`、D1のマスクは`/30`と**表記が異なるが同じマスク**を表している。
-255.255.255.252を2進数にすると先頭から1が30個並ぶので/30となる。
+C1's mask is `255.255.255.252` and D1's is `/30`: **written differently, but the same mask**.
+255.255.255.252 in binary starts with thirty 1s, so it is /30.
 
-両方のIPが編集可能なので、**/30のネットワークを1つ自分で決めて**その中から2つのアドレスを割り当てる。
-/30はブロックサイズ256 - 252 = **4**で、使用可能なホストは**2つだけ**。2台を直接繋ぐ(ポイントツーポイント)ためによく使われるマスク。
+Both IPs are editable, so **choose one /30 network yourself** and assign two addresses from it.
+A /30 has a block size of 256 - 252 = **4** and **only 2** usable hosts. It is often used to connect two devices directly (point-to-point).
 
-例えば200.2.1.0/30を選んだ場合、
+For example, if you choose 200.2.1.0/30:
 
-- ネットワークアドレス：200.2.1.**0**
-- ブロードキャストアドレス：200.2.1.**3**
-- 使用可能なホストアドレス：200.2.1.**1**、200.2.1.**2**
+- Network address: 200.2.1.**0**
+- Broadcast address: 200.2.1.**3**
+- Usable host addresses: 200.2.1.**1**, 200.2.1.**2**
 
-使用可能なアドレスが2つしかないので、それぞれをC1とD1に割り当てる。
+There are only two usable addresses, so give one to C1 and one to D1.
 
-**解答例：C1 = 200.2.1.2、D1 = 200.2.1.1**
+**Example answer: C1 = 200.2.1.2, D1 = 200.2.1.1**
 
-注意点
-- 最終オクテットが**4の倍数(ネットワークアドレス)**や**4の倍数-1(ブロードキャストアドレス)**になってはいけない。
-  - 例：200.2.1.3と200.2.1.4は、それぞれ別のネットワーク(0〜3と4〜7)のブロードキャストアドレスとネットワークアドレスなのでNG。
-- **127.x.x.x(ループバックアドレス)は使えない**。初期値として127から始まるアドレスが入っている場合があるので、必ず書き換える。
+Watch out:
+- The last octet must not be **a multiple of 4 (network address)** or **a multiple of 4 minus 1 (broadcast address)**.
+  - e.g. 200.2.1.3 and 200.2.1.4 are the broadcast address and network address of different networks (0–3 and 4–7), so they don't work.
+- **127.x.x.x (loopback addresses) can't be used.** The initial value may start with 127, so always change it.
 
-### ポイントまとめ
-- サブネットマスクはオクテット単位でなく**ビット単位**で区切れる。
-- 同じネットワークに属するには**マスクも一致**している必要がある。`255.255.255.252`と`/30`のように表記が違っても同じマスクの場合がある。
-- **127.0.0.0/8(ループバックアドレス)**などの予約済みアドレスはホストに使えない。
+### Key points
+- Subnet masks can split at **any bit**, not only at octets.
+- To be in the same network, **the masks must match too**. Masks written differently, like `255.255.255.252` and `/30`, can be the same.
+- Reserved addresses such as **127.0.0.0/8 (loopback)** can't be used for hosts.
 
-関連：[Level1](level1.md)、[TCP/IP(インターネット層)](internet.md)
+Related: [Level1](level1.md), [TCP/IP (Internet layer)](internet.md)

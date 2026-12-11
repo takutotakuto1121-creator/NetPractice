@@ -1,28 +1,30 @@
+**English** | [日本語](level10_ja.md)
+
 # Level10
 ![image](../assets/level10.png)
 
-Level10は構成こそ[Level9](level9.md)とほぼ同じ(ルータ2台・スイッチ・インターネット・ホスト4台)だが、解き方の性質が違う。
+Level10 has almost the same layout as [Level9](level9.md) (two routers, a switch, the Internet, four hosts), but it is solved differently.
 
 | | Level9 | Level10 |
 | --- | --- | --- |
-| 固定値 | 少なめ | **非常に多い** |
-| アドレスの自由度 | 区間ごとに自由にネットワークを選べる | **全て130.102.149.0〜255の中に詰め込む** |
-| インターネットのテーブル | 3行 | **1行だけ** |
+| Fixed values | Few | **Very many** |
+| Address freedom | Free to choose a network for each section | **Everything packed into 130.102.149.0–255** |
+| Internet's table | 3 lines | **Only 1 line** |
 
-Level9は「ネットワークの地図を自分で作る」問題だったが、Level10は「**固定値でほぼ埋まった地図の、空いている場所を探す**」パズルになっている。
+Level9 was about "making the network map yourself"; Level10 is a puzzle about "**finding the free space on a map that the fixed values have mostly filled**".
 
-新しい概念は出てこない。これまでの「**範囲を重ねない**」「**ネットワークアドレス・ブロードキャストアドレスは使えない**」「**経路集約**」「**固定値から逆算する**」を全て使う。
+No new concepts appear. It uses everything so far: "**don't overlap ranges**", "**network and broadcast addresses can't be used**", "**route aggregation**" and "**work backwards from the fixed values**".
 
-## 1か所直すと別の場所が壊れる理由
-全てのネットワークが130.102.149.0/24という狭い範囲に詰め込まれているため、1つのネットワークの範囲を広げると**隣のネットワークと重なりやすい**。
-Goalを1つずつ直していくと、あるGoalを通すための変更が別のGoalを壊す、ということが起こりやすい。
+## Why fixing one place breaks another
+All networks are packed into the narrow range 130.102.149.0/24, so widening one network's range **easily overlaps a neighboring network**.
+If you fix the goals one by one, a change that makes one goal pass can easily break another.
 
-そのため、Level10では**Goalを解く前に地図を完成させる**ことが特に重要。地図が正しければ、後はテーブルを足すだけで全てのGoalが通る。
+So in Level10 it is especially important to **complete the map before solving the goals**. If the map is right, adding table lines is all it takes for every goal to pass.
 
-## 解説
-### 構成を確認する
+## Explanation
+### Check the setup
 ```
-               インターネット
+                 Internet
                     │
                   (R12)
       H1 ─┐
@@ -32,106 +34,106 @@ Goalを1つずつ直していくと、あるGoalを通すための変更が別�
                     H4 ─ (R23) R2 (R22) ─ H3
 ```
 
-### ① 固定値を書き出す
-| 場所 | 固定値 |
+### ① Write out the fixed values
+| Where | Fixed value |
 | --- | --- |
 | R11 | 130.102.149.1 / 255.255.255.128 (/25) |
-| H11 | 130.102.149.2 (マスクは編集可) |
-| H1・H2のテーブル | `default => 130.102.149.1` (R11) |
-| R13 | 130.102.149.254 (マスクは編集可) |
+| H11 | 130.102.149.2 (mask editable) |
+| H1's and H2's tables | `default => 130.102.149.1` (R11) |
+| R13 | 130.102.149.254 (mask editable) |
 | R21 | 130.102.149.253 / 255.255.255.252 (/30) |
-| R1 2行目 | `130.102.149.128/26 => 130.102.149.253` |
-| R1 1行目 | ゲートウェイ130.102.149.253 (宛先は編集可) |
-| R1 3行目 | `0.0.0.0/0 => 163.172.250.1` |
+| R1 line 2 | `130.102.149.128/26 => 130.102.149.253` |
+| R1 line 1 | Gateway 130.102.149.253 (destination editable) |
+| R1 line 3 | `0.0.0.0/0 => 163.172.250.1` |
 | R2 | `0.0.0.0/0 => 130.102.149.254` (R13) |
 | H41 | 130.102.149.131 / 255.255.255.192 (/26) |
-| H4のテーブル | `default => 130.102.149.129` |
-| H3のテーブル | 宛先0.0.0.0/0 (ゲートウェイは編集可) |
-| インターネット | ゲートウェイ163.172.250.12 (宛先は編集可) |
+| H4's table | `default => 130.102.149.129` |
+| H3's table | Destination 0.0.0.0/0 (gateway editable) |
+| Internet | Gateway 163.172.250.12 (destination editable) |
 
-### ② 固定値から地図を埋める
-| 区間 | 決め手になる固定値 | 範囲(最終オクテット) |
+### ② Fill in the map from the fixed values
+| Section | Deciding fixed value | Range (last octet) |
 | --- | --- | --- |
-| H1・H2・R11 | R11 = .1 /25 | **0〜127** |
-| H4側 | H41 = .131 /26、H4のゲートウェイ = .129 | **128〜191**。R23 = .129 /26に決まる |
-| R1-R2間 | R21 = .253 /30、R13 = .254 | **252〜255**。R13のマスクも/30に決まる |
-| H3側 | なし | **残りの空き(192〜251)に入れるしかない** |
+| H1, H2, R11 | R11 = .1 /25 | **0–127** |
+| H4 side | H41 = .131 /26, H4's gateway = .129 | **128–191**. So R23 = .129 /26 |
+| R1-R2 link | R21 = .253 /30, R13 = .254 | **252–255**. So R13's mask is /30 too |
+| H3 side | None | **Must go in the remaining free space (192–251)** |
 
 ```
 0 ──────── 127 │ 128 ──── 191 │ 192 ────────── 251 │ 252 ─ 255
- H1・H2側 /25   │  H4側 /26     │      空き           │ R1-R2間 /30
+ H1/H2 side /25 │  H4 side /26  │      free          │ R1-R2 link /30
 ```
 
-### ③ H3側のネットワークを決める
-192〜251の中に収まるネットワークを作る。ブロックは**必ず0から区切る**ので、作れるのは以下のようなネットワーク。
+### ③ Decide the H3 side network
+Make a network that fits inside 192–251. Blocks are **always split starting from 0**, so the possible networks are:
 
-| マスク | 例 | 判定 |
+| Mask | Example | Result |
 | --- | --- | --- |
-| /26 | 192〜255 | NG：R1-R2間(252〜255)と重なる |
-| /27 | 192〜223 | OK |
-| /27 | 224〜255 | NG：R1-R2間(252〜255)と重なる |
-| /28 | 224〜239 | OK |
-| /28 | 240〜255 | NG：R1-R2間(252〜255)と重なる |
+| /26 | 192–255 | NG: overlaps the R1-R2 link (252–255) |
+| /27 | 192–223 | OK |
+| /27 | 224–255 | NG: overlaps the R1-R2 link (252–255) |
+| /28 | 224–239 | OK |
+| /28 | 240–255 | NG: overlaps the R1-R2 link (252–255) |
 
-ここでは**130.102.149.224/28**(224〜239)を使う。
+Here we use **130.102.149.224/28** (224–239).
 
-- ネットワークアドレス：130.102.149.**224**
-- ブロードキャストアドレス：130.102.149.**239**
-- 使用可能なホストアドレス：130.102.149.**225** 〜 130.102.149.**238**
+- Network address: 130.102.149.**224**
+- Broadcast address: 130.102.149.**239**
+- Usable host addresses: 130.102.149.**225** to 130.102.149.**238**
 
-R22・H31をこの範囲で重複しないように設定し、H3のゲートウェイをR22にする。
+Give R22 and H31 non-overlapping addresses in this range, and make R22 H3's gateway.
 
-### ④ テーブルを設定する
-**R1の1行目**
+### ④ Set the tables
+**R1's line 1**
 
-R1がそれぞれの宛先をどう扱うか整理する。
+Sort out how R1 handles each destination.
 
-| 宛先 | R1の判断 |
+| Destination | R1's decision |
 | --- | --- |
-| H1・H2側(0〜127) | R11の隣 → **テーブル不要** |
-| R1-R2間(252〜255) | R13の隣 → テーブル不要 |
-| H4側(128〜191) | 2行目(固定)でR2へ |
-| **H3側(224〜239)** | **まだどの行もない** → 1行目を使う |
-| それ以外 | 3行目(固定)でインターネットへ |
+| H1/H2 side (0–127) | Next to R11 → **no table needed** |
+| R1-R2 link (252–255) | Next to R13 → no table needed |
+| H4 side (128–191) | Line 2 (fixed) → to R2 |
+| **H3 side (224–239)** | **No line yet** → use line 1 |
+| Anything else | Line 3 (fixed) → to the Internet |
 
-ルータは自分のinterfaceの隣のネットワークを最初から知っているので、R1からR11側へ送るのにテーブルは要らない([Level6](level6.md))。
-1行目のゲートウェイは.253(R2)で固定なので、1行目は「**R2の先にあって、R1がまだ知らないネットワーク**」= H3側に使う。
+A router knows the networks next to its interfaces from the start, so R1 needs no table to send to the R11 side ([Level6](level6.md)).
+Line 1's gateway is fixed to .253 (R2), so line 1 is for "**a network beyond R2 that R1 doesn't know yet**" = the H3 side.
 
 ```
 130.102.149.224/28 => 130.102.149.253
 ```
 
-1行目がないと、H3宛てのパケットはR1の`0.0.0.0/0`に一致し、インターネットに送られてしまう。
+Without line 1, packets for H3 match R1's `0.0.0.0/0` and are sent to the Internet.
 
-**補足：R1のテーブルは2行でも足りる**
+**Note: two lines would be enough for R1**
 
-1行目を`130.102.149.128/25`(128〜255)にすれば、H4側(128〜191)とH3側(224〜239)を**経路集約で1行にまとめられる**。
+If line 1 is `130.102.149.128/25` (128–255), the H4 side (128–191) and the H3 side (224–239) **fit in one line by route aggregation**.
 
 ```
-130.102.149.128/25 => 130.102.149.253   ← H4側とH3側をまとめた行
+130.102.149.128/25 => 130.102.149.253   ← one line for both H4 and H3 sides
 0.0.0.0/0          => 163.172.250.1
 ```
 
-この範囲はR1-R2間(252〜255)も含むが、R1にとってR1-R2間はR13の隣のネットワークなので、テーブルより優先されて問題にならない。
+This range also contains the R1-R2 link (252–255), but for R1 that link is the network next to R13, which takes priority over the table, so it's not a problem.
 
-それでも3行用意されているのは、作者の意図は明記されていないが、**ヒント兼制約**と考えられる。固定された2行目`130.102.149.128/26 => 130.102.149.253`から以下が読み取れる。
-- H4側のネットワークが128〜191(/26)であること
-- .253がR2側のアドレスであること
+Why there are still three lines isn't stated by the author, but they can be seen as **both a hint and a constraint**. The fixed line 2, `130.102.149.128/26 => 130.102.149.253`, tells us:
+- The H4 side network is 128–191 (/26)
+- .253 is an address on the R2 side
 
-つまり、固定値として地図の一部を教えてくれていて、それに合わせて残りを埋めていく問題になっている。
-また、1行目がH3側専用に空けてあるので、経路集約に気づかなくても解けるようになっている。
+In other words, the fixed values reveal part of the map, and the puzzle is to fill in the rest to match.
+Also, line 1 is left free for the H3 side, so you can solve it without noticing route aggregation.
 
-**インターネット**
+**Internet**
 
-インターネットと通信するのはH1(0〜127)・H3(224〜239)・H4(128〜191)。テーブルは1行しかないので、**経路集約**で全てを含む範囲を書く([Level8](level8.md))。
+H1 (0–127), H3 (224–239) and H4 (128–191) talk to the Internet. The table has only one line, so write a range that contains everything using **route aggregation** ([Level8](level8.md)).
 
 ```
 130.102.149.0/24 => 163.172.250.12
 ```
 
-130.102.0.0/16のように、さらに大きな範囲でも全てを含むので通る。
+An even larger range such as 130.102.0.0/16 also contains everything, so it works too.
 
-### 解答例
+### Example answer
 | interface | IP | Mask |
 | --- | --- | --- |
 | H11 | 130.102.149.2 | 255.255.255.128 |
@@ -141,33 +143,33 @@ R1がそれぞれの宛先をどう扱うか整理する。
 | R22 | 130.102.149.238 | 255.255.255.240 |
 | H31 | 130.102.149.225 | 255.255.255.240 |
 
-| 機器 | 宛先 | ゲートウェイ |
+| Device | Destination | Gateway |
 | --- | --- | --- |
 | H3 | 0.0.0.0/0 | 130.102.149.238 (R22) |
-| R1 (1行目) | 130.102.149.224/28 | 130.102.149.253 |
+| R1 (line 1) | 130.102.149.224/28 | 130.102.149.253 |
 | Internet | 130.102.0.0/16 | 163.172.250.12 |
 
-その他は固定値のまま。
+Everything else stays at the fixed values.
 
-画像ではR1の1行目が`130.102.149.238/27`になっている。ホスト部が0でない書き方だが、シミュレータは/27のネットワーク**130.102.149.224/27**(224〜255)として扱う。この範囲はR1-R2間(252〜255)も含むが、R1にとってR1-R2間は**R13の隣のネットワーク**なのでテーブルより優先され、問題なく通る。ただし宛先は**ネットワークアドレス/CIDR**で書くのが正しい形なので、`130.102.149.224/28`のように書くのがよい。
+In the image, R1's line 1 is `130.102.149.238/27`. Its host part isn't 0, but the simulator treats it as the /27 network **130.102.149.224/27** (224–255). This range also contains the R1-R2 link (252–255), but for R1 that link is **the network next to R13**, which takes priority over the table, so it passes. Still, the correct form for a destination is **network address/CIDR**, so it's better to write something like `130.102.149.224/28`.
 
-### よくあるミスとログ
-| ログ | 原因 | 直し方 |
+### Common mistakes and logs
+| Log | Cause | Fix |
 | --- | --- | --- |
-| `on R1: error on destination ip - multiple interface match` | R13のマスクが/24のままで、R13の範囲がR11の範囲(0〜127)を含んでいる | R13を/30にする |
-| `on R2: error on gate ip - multiple interface match` | R22を.193 /26にして範囲が192〜255になり、ゲートウェイ.254がR21側とR22側の両方に含まれる | R22・H31の範囲をR1-R2間と重ならない/27・/28にする |
-| `on interface H31: invalid IP address` | /28(224〜239)でH31を.239にした。.239は**ブロードキャストアドレス** | .225〜.238を使う |
-| `on R1: route match 0.0.0.0/0` → インターネットへ送られる | R1の1行目がH3側を指していない(例：2行目と同じ`128/26`、R11側の`0/25`) | 1行目をH3側のネットワークにする |
-| `private subnets not routed over internet` | H3を192.168.0.1のようなプライベートIPアドレスにしている([Level9](level9.md)) | 130.102.149.xの空きに入れる |
+| `on R1: error on destination ip - multiple interface match` | R13's mask is still /24, so R13's range contains R11's range (0–127) | Make R13 /30 |
+| `on R2: error on gate ip - multiple interface match` | R22 was set to .193 /26, making its range 192–255, so the gateway .254 is in both the R21 side and the R22 side | Make the R22/H31 range a /27 or /28 that doesn't overlap the R1-R2 link |
+| `on interface H31: invalid IP address` | H31 was set to .239 with /28 (224–239). .239 is the **broadcast address** | Use .225–.238 |
+| `on R1: route match 0.0.0.0/0` → sent to the Internet | R1's line 1 doesn't point to the H3 side (e.g. `128/26`, the same as line 2, or `0/25` on the R11 side) | Make line 1 the H3 side network |
+| `private subnets not routed over internet` | H3 uses a private IP address such as 192.168.0.1 ([Level9](level9.md)) | Put it in the free space of 130.102.149.x |
 
-`multiple interface match`は「**同じルータのinterface同士で範囲が重なっている**」というエラー([Level4](level4.md))。どのinterfaceから送り出すか決められない。
+`multiple interface match` is the error "**ranges overlap between interfaces of the same router**" ([Level4](level4.md)). The router can't decide which interface to send out of.
 
-### ポイントまとめ
-- 固定値が多い問題では、**固定値から地図を埋めて空いている範囲を探す**。
-- 狭い範囲に詰め込むので、1か所の変更が他を壊しやすい。**Goalを解く前に地図を完成させる**。
-- 空き範囲に入れるネットワークは、**0から区切ったブロック**の中から、他と重ならないものを選ぶ。
-- **ネットワークアドレスとブロードキャストアドレス**はinterfaceに使えない。
-- ルータは自分のinterfaceの隣のネットワークにはテーブルなしで送れる。テーブルは「**まだ知らない遠くのネットワーク**」に使う。
-- インターネットのテーブルが1行しかないときは、**経路集約**で全てのネットワークを含む範囲を書く。
+### Key points
+- When there are many fixed values, **fill in the map from them and look for the free range**.
+- Everything is packed into a narrow range, so one change easily breaks another. **Complete the map before solving the goals.**
+- For the network in the free range, choose a **block split from 0** that doesn't overlap anything else.
+- **Network and broadcast addresses** can't be used on interfaces.
+- A router can send to networks next to its interfaces without a table. Use the table for "**distant networks it doesn't know yet**".
+- When the Internet's table has only one line, use **route aggregation** to write a range that contains every network.
 
-関連：[Level9](level9.md)、[Level8](level8.md)、[Level6](level6.md)、[Level4](level4.md)、[TCP/IP(インターネット層)](internet.md)
+Related: [Level9](level9.md), [Level8](level8.md), [Level6](level6.md), [Level4](level4.md), [TCP/IP (Internet layer)](internet.md)

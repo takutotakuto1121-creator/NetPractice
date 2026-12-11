@@ -1,71 +1,73 @@
+**English** | [日本語](level3_ja.md)
+
 # Level3
 ![image](../assets/level3.png)
 
-## スイッチ
-Level1・Level2ではホスト同士を1本のケーブルで直接繋いでいたが、Level3では**スイッチ**を介して3台のホストが繋がっている。
+## Switches
+In Level1 and Level2 hosts were connected directly with a single cable, but in Level3 three hosts are connected through a **switch**.
 
-**スイッチ**(スイッチングハブ)は**レイヤ2(データリンク層)**で動作するネットワーク機器。
-受け取ったフレームの宛先**MACアドレス**を見て、宛先のノードが繋がっているポートにだけフレームを転送する。
-どのポートにどのMACアドレスのノードが繋がっているかは、受信したフレームの送信元MACアドレスから学習し、**MACアドレステーブル**に記録している。
+A **switch** (switching hub) is a network device that works at **layer 2 (data link layer)**.
+It looks at the destination **MAC address** of a frame and forwards the frame only to the port where the destination node is connected.
+It learns which MAC address is on which port from the source MAC addresses of received frames and records them in a **MAC address table**.
 
-スイッチの特徴
-- スイッチ自体には**IPアドレスを設定しない**(NetPracticeでもインタフェースが表示されない)。
-- **IPアドレスを見ないので、異なるネットワーク同士を繋ぐことはできない**。異なるネットワークを繋ぐのはレイヤ3で動作するルータの役割。
-- スイッチに繋がったノードは、**全て同じネットワーク**に属するように設定する必要がある。
+Characteristics of a switch:
+- The switch itself **has no IP address** (NetPractice doesn't show any interface for it).
+- **It doesn't look at IP addresses, so it can't connect different networks.** Connecting different networks is the job of a router, which works at layer 3.
+- All nodes connected to a switch must be configured to belong to **the same network**.
 
-つまり、スイッチで繋がっている場合も、IPアドレスの考え方は**ケーブルで直接繋いだ場合と同じ**。
+In other words, with a switch, IP addressing works **the same as with a direct cable**.
 
-## 解説
-### 通信できる条件
-Goal 1〜3で、3台のホストが**全ての組み合わせ**で通信できる必要がある。
-スイッチはネットワークを分けないので、A・B・Cの3台が以下の条件を満たせばよい。
-1. **サブネットマスクが全て同じ**であること
-2. **ネットワークアドレスが全て同じ**であること
-3. **IPアドレスが互いに重複していない**こと
-4. **ネットワークアドレス・ブロードキャストアドレスを使っていない**こと
+## Explanation
+### Conditions for communication
+In Goals 1 to 3, the three hosts must be able to communicate in **every combination**.
+A switch doesn't split networks, so A, B and C just need to meet these conditions:
+1. **All subnet masks are the same**
+2. **All network addresses are the same**
+3. **No IP addresses overlap**
+4. **No one uses the network address or the broadcast address**
 
-### 固定値を確認する
+### Check the fixed values
 | interface | IP | Mask |
 | --- | --- | --- |
-| A1 | 104.198.160.125 (固定) | **?**(編集可) |
-| B1 | **?**(編集可) | **?**(編集可) |
-| C1 | **?**(編集可) | 255.255.255.128 (/25) (固定) |
+| A1 | 104.198.160.125 (fixed) | **?** (editable) |
+| B1 | **?** (editable) | **?** (editable) |
+| C1 | **?** (editable) | 255.255.255.128 (/25) (fixed) |
 
-固定値はA1のIPとC1のマスクの2つ。この2つを手がかりにネットワークを決める。
+The fixed values are A1's IP and C1's mask. Use these two to decide the network.
 
-### マスクを決める
-C1のマスクが**255.255.255.128**で固定されているので、全員のマスクを**255.255.255.128**に揃える。
-A1・B1のマスクにも255.255.255.128を設定する。
+### Decide the mask
+C1's mask is fixed at **255.255.255.128**, so everyone's mask must be **255.255.255.128**.
+Set A1's and B1's masks to 255.255.255.128 too.
 
-### ネットワークの範囲を求める
-A1のIPが固定されているので、A1が属するネットワークに全員を合わせる。
-/25はブロックサイズ256 - 128 = **128**なので、最終オクテットは**0〜127**と**128〜255**の2つのネットワークに分かれる。
-A1の最終オクテットは125なので**0〜127**の区間に含まれる。
+### Find the network range
+A1's IP is fixed, so put everyone in A1's network.
+/25 has a block size of 256 - 128 = **128**, so the last octet splits into two networks: **0–127** and **128–255**.
+A1's last octet is 125, which falls in **0–127**.
 
 ```
-IPアドレス       104.198.160.125   ...10100000 . 01111101
-サブネットマスク 255.255.255.128   ...11111111 . 10000000
+IP address   104.198.160.125   ...10100000 . 01111101
+Subnet mask  255.255.255.128   ...11111111 . 10000000
 ------------------------------------------------------ AND
-ネットワーク     104.198.160.0     ...10100000 . 00000000
+Network      104.198.160.0     ...10100000 . 00000000
 ```
 
-- ネットワークアドレス：104.198.160.**0**
-- ブロードキャストアドレス：104.198.160.**127**
-- 使用可能なホストアドレス：104.198.160.**1** 〜 104.198.160.**126**
+- Network address: 104.198.160.**0**
+- Broadcast address: 104.198.160.**127**
+- Usable host addresses: 104.198.160.**1** to 104.198.160.**126**
 
-この範囲から、A1(.125)と重複しないアドレスをB1とC1に、互いに重複しないように設定する。
-104.198.160.**128**以降は別のネットワーク(128〜255)になってしまうので注意。
+Give B1 and C1 addresses in this range that don't overlap with A1 (.125) or with each other.
+Note that 104.198.160.**128** and above belong to another network (128–255).
 
-**解答例**
+**Example answer**
 | interface | IP | Mask |
 | --- | --- | --- |
 | A1 | 104.198.160.125 | 255.255.255.128 |
 | B1 | 104.198.160.123 | 255.255.255.128 |
 | C1 | 104.198.160.124 | 255.255.255.128 |
 
-### ポイントまとめ
-- スイッチは**レイヤ2**の機器で、IPアドレスを持たず、**異なるネットワークを繋ぐことはできない**。
-- スイッチに繋がったホストは**全て同じネットワーク**(同じマスク・同じネットワークアドレス)に設定する。
-- 固定値(IPやマスク)を手がかりに、**全員が収まるネットワークの範囲**を求める。
+### Key points
+- A switch is a **layer 2** device; it has no IP address and **can't connect different networks**.
+- Hosts connected to a switch must all be in **the same network** (same mask, same network address).
+- Use the fixed values (IP and mask) to find **a network range that fits everyone**.
 
-関連：[Level2](level2.md)、[ケーブルとネットワーク機器](cables_and_network_equipment.md)、[イーサネット](ethernet.md)
+Related: [Level2](level2.md), [Cables and network equipment](cables_and_network_equipment.md), [Ethernet](ethernet.md)

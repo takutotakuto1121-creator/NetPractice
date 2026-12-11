@@ -1,160 +1,162 @@
+**English** | [日本語](level6_ja.md)
+
 # Level6
 ![image](../assets/level6.png)
 
-## インターネット
-Level6では、ネットワークの先に**インターネット**(地球のアイコン)が繋がっている。
-Goalの通信相手「Somewhere on the Net」はインターネット上の**どこか**にあるノードで、具体的なIPアドレスは決まっていない。
+## The Internet
+In Level6, the **Internet** (the globe icon) is connected beyond the network.
+The peer in the goal, "Somewhere on the Net", is a node **somewhere** on the Internet; it has no specific IP address.
 
-NetPracticeのインターネットには、ホストやルータと同じく**Routes**(ルーティングテーブル)の欄がある。
-インターネットも「どの宛先のパケットを、どこに渡すか」を知らなければパケットを届けられない。
+In NetPractice the Internet has a **Routes** field (routing table), just like hosts and routers.
+The Internet, too, can't deliver packets unless it knows "which destination's packets to hand to whom".
 
-### 行きの経路：宛先が決まっていない通信はdefaultで送る
-インターネット上の相手は、宛先のネットワークを1つに絞れない。
-そのため、ホストやルータでは`default`(`0.0.0.0/0`)を使って「自分の知らない宛先は**全て**インターネット側に渡す」と設定する。
+### Outbound path: send traffic with no fixed destination with `default`
+A peer on the Internet can't be narrowed down to a single destination network.
+So hosts and routers use `default` (`0.0.0.0/0`) to say "hand **every** destination I don't know to the Internet side".
 
-### 帰りの経路：インターネットにも自分のネットワークを教える
-インターネットは非常に多くのネットワークが繋がった集まりで、自分のネットワークがどこにあるかを**最初から知っているわけではない**。
-インターネットからの返事が戻ってくるように、インターネットのルーティングテーブルに「**このネットワーク宛てのパケットは、このルータに渡す**」という経路を設定する必要がある。
+### Return path: tell the Internet about your network
+The Internet is a collection of a huge number of networks, and it **doesn't know where your network is from the start**.
+So that replies from the Internet come back, the Internet's routing table needs a route saying "**hand packets for this network to this router**".
 
 ```
-自分のネットワーク => 自分のルータのインターネット側インタフェース
+your network => your router's Internet-side interface
 ```
 
-インターネットのルートの宛先に`default`を指定してはいけない。
-インターネットから見ると、このルータは数多くあるネットワークの出入り口の1つにすぎない。「全ての宛先をこのルータに渡す」という設定は現実ではありえないので、**自分のネットワークだけ**を宛先に指定する。
+Don't use `default` as the destination of the Internet's route.
+From the Internet's point of view, this router is just one of many network gateways. "Hand every destination to this router" is impossible in reality, so specify **only your own network** as the destination.
 
-## ルータのルーティングテーブルはどっち向きか
-ルータは複数のインタフェースを持っているが、ルーティングテーブルは**インタフェースごとではなく、ルータ全体で1つ**。
-そのため、テーブルの1行を見ても「どのインタフェース側の経路なのか」は書かれていない。
+## Which way does a router's routing table point?
+A router has several interfaces, but its routing table is **one per router, not one per interface**.
+So a line of the table doesn't say "which interface side this route is on".
 
-### ルータは分かれ道
+### A router is a fork in the road
 ```
-インターネット ─── (R2) ルータ (R1) ─── A
+Internet ─── (R2) router (R1) ─── A
 ```
-ルータはパケットを受け取ると、「**R1側に出すか、R2側に出すか**」を決める。
+When a router receives a packet, it decides "**send it out the R1 side or the R2 side**".
 
-### ルータが最初から知っていること
-ルータは**自分のインタフェースの隣にあるネットワーク**(直接接続されたネットワーク)への経路を最初から知っている。
-- R1側の隣：113.86.102.128 〜 113.86.102.255(Aがいる)
-- R2側の隣：163.172.250.0 〜 163.172.250.15
+### What a router knows from the start
+A router knows from the start the routes to **the networks next to its own interfaces** (directly connected networks):
+- Next to R1: 113.86.102.128 to 113.86.102.255 (where A is)
+- Next to R2: 163.172.250.0 to 163.172.250.15
 
-宛先がこれらの範囲に含まれていれば、テーブルに何も書かなくてもそのインタフェースから送り出せる。
+If the destination is in one of these ranges, it can send it out that interface without anything in the table.
 
-### ルータが知らないこと
-**隣ではない遠くのネットワーク**(インターネットの向こう)への経路は知らない。そこだけをテーブルに書く。
+### What a router doesn't know
+It doesn't know routes to **distant networks that are not next to it** (beyond the Internet). Only those go in the table.
 ```
 default => 163.172.250.1
 ```
-意味：「**知らない宛先は、163.172.250.1に渡す**」
+Meaning: "**hand any destination I don't know to 163.172.250.1**"
 
-### 向きの判断方法
-その行がどっち向きかは、**`=>`の右側(ゲートウェイ)のアドレスが、どのインタフェースの隣のネットワークに含まれるか**で判断する。
+### How to tell the direction
+Which way a line points is decided by **which interface's neighboring network contains the address on the right of `=>` (the gateway)**.
 
-| interface | 隣のネットワークの範囲 | 163.172.250.1は含まれるか |
+| interface | Neighboring network range | Contains 163.172.250.1? |
 | --- | --- | --- |
-| R1 | 113.86.102.128 〜 113.86.102.255 | 含まれない |
-| R2 | 163.172.250.0 〜 163.172.250.15 | **含まれる** |
+| R1 | 113.86.102.128 to 113.86.102.255 | No |
+| R2 | 163.172.250.0 to 163.172.250.15 | **Yes** |
 
-163.172.250.1はR2側の隣にあるので、この行は「**R2側(インターネット側)から送り出す**」経路だとわかる。
+163.172.250.1 is next to R2, so this line is a route that "**sends out the R2 side (Internet side)**".
 
-ゲートウェイはどれかのインタフェースの隣のネットワークに含まれていなければならない。どこにも含まれないゲートウェイには直接届かないので、指定しても意味がない。
-ルータのテーブルに複数の行がある場合も、1行ずつゲートウェイを見て「この行はR◯側から出る」と判断すればよい。
+The gateway must be inside the neighboring network of one of the interfaces. A gateway that isn't in any of them can't be reached directly, so it is useless.
+If the router's table has several lines, look at each line's gateway and decide "this line goes out the R◯ side".
 
-## 解説
-### 構成を確認する
+## Explanation
+### Check the setup
 ```
 Internet ── (R2) gate.non-real.com (R1) ── switch S ── (A1) webserv.non-real.com
 ```
 
 | interface | IP | Mask |
 | --- | --- | --- |
-| A1 | 113.86.102.227 (固定) | **?**(編集可) |
-| R1 | **?**(編集可) | 255.255.255.128 (/25) (固定) |
-| R2 | 163.172.250.12 (固定) | 255.255.255.240 (/28) (固定) |
+| A1 | 113.86.102.227 (fixed) | **?** (editable) |
+| R1 | **?** (editable) | 255.255.255.128 (/25) (fixed) |
+| R2 | 163.172.250.12 (fixed) | 255.255.255.240 (/28) (fixed) |
 
-| 機器 | 宛先 | ゲートウェイ |
+| Device | Destination | Gateway |
 | --- | --- | --- |
-| host A | **?**(編集可) | **?**(編集可) |
-| router R | **?**(編集可) | 163.172.250.1 (固定) |
-| Internet | **?**(編集可) | 163.172.250.12 (固定) |
+| host A | **?** (editable) | **?** (editable) |
+| router R | **?** (editable) | 163.172.250.1 (fixed) |
+| Internet | **?** (editable) | 163.172.250.12 (fixed) |
 
-Level5と違い、**ルータにもRoutesの欄**がある。
-ルータは直接接続されたネットワーク(R1側・R2側)への経路は最初から知っているが、**インターネット上のネットワークへの経路は知らない**ので設定が必要になる。
+Unlike Level5, **the router has a Routes field too**.
+The router knows the routes to its directly connected networks (R1 side, R2 side) from the start, but **doesn't know routes to networks on the Internet**, so they must be set.
 
-### ① A1とR1を同じネットワークにする
-R1は/25で固定なので、ブロックサイズは256 - 128 = 128。A1の最終オクテット227は**128〜255**の区間に含まれる。
+### ① Put A1 and R1 in the same network
+R1 is fixed at /25, so the block size is 256 - 128 = 128. A1's last octet, 227, falls in **128–255**.
 
 ```
-IPアドレス       113.86.102.227   ...01100110 . 11100011
-サブネットマスク 255.255.255.128  ...11111111 . 10000000
+IP address   113.86.102.227   ...01100110 . 11100011
+Subnet mask  255.255.255.128  ...11111111 . 10000000
 ------------------------------------------------------ AND
-ネットワーク     113.86.102.128   ...01100110 . 10000000
+Network      113.86.102.128   ...01100110 . 10000000
 ```
 
-- ネットワークアドレス：113.86.102.**128**
-- ブロードキャストアドレス：113.86.102.**255**
-- 使用可能なホストアドレス：113.86.102.**129** 〜 113.86.102.**254**
+- Network address: 113.86.102.**128**
+- Broadcast address: 113.86.102.**255**
+- Usable host addresses: 113.86.102.**129** to 113.86.102.**254**
 
-A1のマスクを**255.255.255.128**にし、R1のIPにはこの範囲からA1(.227)と重複しないアドレスを選ぶ。
+Set A1's mask to **255.255.255.128**, and give R1 an address in this range that doesn't overlap with A1 (.227).
 
-### ② host Aのルートを設定する
-Aから見て、インターネット上の相手は別のネットワークにあり、出口はR1しかない。
-そのため、**デフォルトルートのゲートウェイをR1**にする。
+### ② Set host A's route
+From A, the peer on the Internet is in another network, and the only exit is R1.
+So make **R1 the gateway of the default route**.
 
 ```
-default => 113.86.102.195(R1のIP)
+default => 113.86.102.195 (R1's IP)
 ```
 
-### ③ ルータのルートを設定する
-ゲートウェイは163.172.250.1で固定されている。これはR2と同じネットワークにある、インターネット側の次のルータのアドレス。
+### ③ Set the router's route
+The gateway is fixed at 163.172.250.1. This is the address of the next router on the Internet side, in the same network as R2.
 
-R2は/28なので、ブロックサイズは256 - 240 = 16。R2の最終オクテット12は**0〜15**の区間に含まれ、163.172.250.1も同じ区間にあるので、ゲートウェイとして指定できる。
+R2 is /28, so the block size is 256 - 240 = 16. R2's last octet, 12, falls in **0–15**, and 163.172.250.1 is in the same block, so it can be the gateway.
 
-インターネット上の宛先は決まっていないので、宛先は**default**にする。
+The destination on the Internet isn't fixed, so the destination is **default**.
 
 ```
 default => 163.172.250.1
 ```
 
-### ④ インターネットのルートを設定する(帰りの経路)
-ゲートウェイは163.172.250.12(R2)で固定されている。宛先には**A1が属するネットワーク**を指定する。
+### ④ Set the Internet's route (return path)
+The gateway is fixed at 163.172.250.12 (R2). Set the destination to **the network A1 belongs to**.
 
 ```
 113.86.102.128/25 => 163.172.250.12
 ```
 
-宛先はネットワークアドレス/CIDRで書く。①で求めたネットワーク113.86.102.128と、R1・A1のマスク/25を組み合わせる。
+Write the destination as network address/CIDR: combine the network found in ①, 113.86.102.128, with R1's and A1's mask, /25.
 
-### 解答例
+### Example answer
 | interface | IP | Mask |
 | --- | --- | --- |
 | A1 | 113.86.102.227 | 255.255.255.128 |
 | R1 | 113.86.102.195 | /25 |
 
-| 機器 | 宛先 | ゲートウェイ |
+| Device | Destination | Gateway |
 | --- | --- | --- |
 | host A | 0.0.0.0/0 | 113.86.102.195 |
 | router R | default | 163.172.250.1 |
 | Internet | 113.86.102.128/25 | 163.172.250.12 |
 
-### パケットの流れ(A → Somewhere on the Net)
-1. Aは宛先が自分のネットワーク(113.86.102.128/25)に含まれないので、ルーティングテーブルを見る。`0.0.0.0/0`に一致するので、R1(113.86.102.195)に渡す。
-2. ルータは宛先が直接接続されたネットワークに含まれないので、ルーティングテーブルを見る。`default`に一致するので、163.172.250.1に渡す。
-3. インターネットが宛先まで届ける。
-4. 返事はインターネットのルート`113.86.102.128/25`に一致するので、R2(163.172.250.12)に渡される。
-5. ルータは宛先がR1側のネットワークに含まれることを知っているので、R1からAに届ける。
+### Packet flow (A → Somewhere on the Net)
+1. The destination is not in A's network (113.86.102.128/25), so A looks up its routing table. It matches `0.0.0.0/0`, so A hands the packet to R1 (113.86.102.195).
+2. The destination is not in a directly connected network, so the router looks up its table. It matches `default`, so the router hands it to 163.172.250.1.
+3. The Internet delivers it to the destination.
+4. The reply matches the Internet's route `113.86.102.128/25`, so it is handed to R2 (163.172.250.12).
+5. The router knows the destination is in the R1-side network, so it delivers it to A through R1.
 
-### よくあるミス
-- **`default`のスペルミス**(`defualt`など)：有効な宛先として扱われず、経路がないことになる。「No forward way」になる。
-- **インターネットのルートを`default`にする**：インターネットには自分のネットワークだけを宛先として教える。
-- **インターネットのルートのネットワークがずれている**：例えば`113.86.102.0/31`は.0〜.1しか含まないので、A1(.227)に届かない。A1が属するネットワークを正しく計算する。
-- **ホストのゲートウェイにネットワーク外のアドレスを指定する**：例えば113.86.102.1はA1のネットワーク(128〜255)の外なので、直接届かない。
+### Common mistakes
+- **Misspelling `default`** (e.g. `defualt`): it isn't treated as a valid destination, so there is no route. You get "No forward way".
+- **Setting the Internet's route to `default`**: tell the Internet only your own network as the destination.
+- **The network in the Internet's route is off**: e.g. `113.86.102.0/31` only contains .0 to .1, so it doesn't reach A1 (.227). Compute A1's network correctly.
+- **Using an address outside the network as the host's gateway**: e.g. 113.86.102.1 is outside A1's network (128–255), so it can't be reached directly.
 
-### ポイントまとめ
-- インターネット上の相手のように宛先が決まっていない通信は、**`default`**で出口のルータに渡す。
-- ルータも、直接接続されていないネットワークへの経路は**Routesで設定**する必要がある。
-- ルータのテーブルの行がどのインタフェース側の経路かは、**ゲートウェイがどのインタフェースの隣のネットワークに含まれるか**で判断する。
-- インターネットにも**帰りの経路**(自分のネットワーク => 自分のルータのインターネット側インタフェース)を設定する。
-- インターネットのルートの宛先は`default`ではなく、**自分のネットワークのネットワークアドレス/CIDR**にする。
+### Key points
+- Traffic with no fixed destination, like a peer on the Internet, is handed to the exit router with **`default`**.
+- Routers, too, need **routes set in Routes** for networks that aren't directly connected.
+- Which interface side a line of a router's table points to is decided by **which interface's neighboring network contains the gateway**.
+- Set a **return path** on the Internet too (your network => your router's Internet-side interface).
+- The destination of the Internet's route is **your network's network address/CIDR**, not `default`.
 
-関連：[Level5](level5.md)、[TCP/IP(インターネット層)](internet.md)
+Related: [Level5](level5.md), [TCP/IP (Internet layer)](internet.md)

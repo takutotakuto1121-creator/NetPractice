@@ -1,100 +1,102 @@
+**English** | [日本語](level4_ja.md)
+
 # Level4
 ![image](../assets/level4.png)
 
-## ルータ
-Level4では、スイッチにホスト2台に加えて**ルータ**が繋がっている。
+## Routers
+In Level4, a **router** is connected to the switch in addition to two hosts.
 
-**ルータ**は**レイヤ3(ネットワーク層)**で動作するネットワーク機器。
-受け取ったパケットの宛先**IPアドレス**を見て、どのインタフェースから送り出すかを決める(**ルーティング**)。
-スイッチとは違い、**異なるネットワーク同士を繋ぐ**ことができる。
+A **router** is a network device that works at **layer 3 (network layer)**.
+It looks at the destination **IP address** of a packet and decides which interface to send it out of (**routing**).
+Unlike a switch, it can **connect different networks**.
 
-ルータの特徴
-- ルータは**複数のインタフェース**を持ち、**インタフェースごとにIPアドレスとサブネットマスクを設定**する。
-- **インタフェースごとに別々のネットワーク**に属する。1つのインタフェースが1つのネットワークの出入り口になる。
-- ルータの各インタフェースは、繋がっているネットワークのノードから見ると**同じネットワークにいる普通のノード**と同じ扱いになる。
+Characteristics of a router:
+- A router has **several interfaces**, and **each interface gets its own IP address and subnet mask**.
+- **Each interface belongs to a different network.** One interface is the gateway of one network.
+- Seen from the nodes of the network it is connected to, each router interface is treated **just like an ordinary node in the same network**.
 
-## ネットワークの重複
-ルータは宛先IPアドレスがどのインタフェースのネットワークに含まれるかを見て、送り出すインタフェースを決める。
-そのため、**同じルータの複数のインタフェースのネットワークが重なっていると、どのインタフェースに送ればよいか判断できなくなる**。
-**ルータのインタフェース同士でネットワークの範囲を重ねてはいけない**。
+## Overlapping networks
+A router decides which interface to send a packet out of by checking which interface's network contains the destination IP address.
+So **if the networks of several interfaces of the same router overlap, it can't tell which interface to use**.
+**The network ranges of a router's interfaces must not overlap.**
 
-重なっているかどうかは、各インタフェースのネットワークの範囲(ネットワークアドレス〜ブロードキャストアドレス)を比べて判断する。
-範囲はブロックサイズごとに**必ず0から**区切るので、ネットワークアドレス(ホスト部が全て0)とブロードキャストアドレス(ホスト部が全て1)も範囲に含めて考える。
+To check for overlap, compare the range of each interface's network (from the network address to the broadcast address).
+Ranges are always split into blocks **starting from 0**, so include the network address (host part all 0s) and the broadcast address (host part all 1s) in the range.
 
-例：120.80.115.1 / 255.255.255.128 (/25)
-- ネットワークの範囲：120.80.115.**0** 〜 120.80.115.**127**
-- そのうちホストに使えるのは：120.80.115.**1** 〜 120.80.115.**126**
+Example: 120.80.115.1 / 255.255.255.128 (/25)
+- Network range: 120.80.115.**0** to 120.80.115.**127**
+- Of these, usable for hosts: 120.80.115.**1** to 120.80.115.**126**
 
-## 解説
-### 構成を確認する
-ホストA、ホストB、ルータのインタフェース**R1**の3つがスイッチで繋がっている。
-スイッチはネットワークを分けないので、**A1・B1・R1は全て同じネットワーク**に設定する必要がある。
+## Explanation
+### Check the setup
+Host A, host B and the router interface **R1** are connected by a switch.
+A switch doesn't split networks, so **A1, B1 and R1 must all be in the same network**.
 
 | interface | IP | Mask |
 | --- | --- | --- |
-| A1 | 120.80.115.132 (固定) | **?**(編集可) |
-| B1 | **?**(編集可) | **?**(編集可) |
-| R1 | **?**(編集可) | **?**(編集可) |
-| R2 | 120.80.115.1 (固定) | 255.255.255.128 (/25) (固定) |
-| R3 | 120.80.115.244 (固定) | 255.255.255.192 (/26) (固定) |
+| A1 | 120.80.115.132 (fixed) | **?** (editable) |
+| B1 | **?** (editable) | **?** (editable) |
+| R1 | **?** (editable) | **?** (editable) |
+| R2 | 120.80.115.1 (fixed) | 255.255.255.128 (/25) (fixed) |
+| R3 | 120.80.115.244 (fixed) | 255.255.255.192 (/26) (fixed) |
 
-Goal 2・3の相手はルータ(My_Gate)だが、A・Bから見た通信相手は**スイッチ側のR1**。
-R1が同じネットワークにいれば直接届くので、**ルーティング(経路)の設定は不要**。
+The other end of Goals 2 and 3 is the router (My_Gate), but from A and B the actual peer is **R1 on the switch side**.
+If R1 is in the same network, packets reach it directly, so **no routes are needed**.
 
-### R2・R3が使っている範囲を求める
-R1は同じルータのR2・R3とネットワークが重なってはいけない。まずR2・R3の範囲を求める。
+### Find the ranges used by R2 and R3
+R1 must not overlap with R2 and R3 of the same router. First, find the ranges of R2 and R3.
 
-| interface | マスク | ブロックサイズ | 範囲(最終オクテット) |
+| interface | Mask | Block size | Range (last octet) |
 | --- | --- | --- | --- |
-| R2 | /25 | 256 - 128 = 128 | **0〜127** |
-| R3 | /26 | 256 - 192 = 64 | **192〜255** |
+| R2 | /25 | 256 - 128 = 128 | **0–127** |
+| R3 | /26 | 256 - 192 = 64 | **192–255** |
 
 ```
 0               127 128          191 192        255
-|------ R2 ------|  |--- 空き ---|  |--- R3 ---|
+|------ R2 ------|  |--- free ---|  |--- R3 ---|
 ```
 
-空いているのは**128〜191**だけ。A1のIP(.132)はちょうどこの範囲に含まれるので、**A1・B1・R1のネットワークは128〜191の中に収める**。
+Only **128–191** is free. A1's IP (.132) falls right in this range, so **the network of A1, B1 and R1 must fit inside 128–191**.
 
-### マスクを決める
-128〜191に収まるネットワークを作れるマスクは以下の通り。
+### Decide the mask
+Masks that can make a network inside 128–191:
 
-| マスク | A1(.132)を含むネットワークの範囲 | 判定 |
+| Mask | Range of the network containing A1 (.132) | Result |
 | --- | --- | --- |
-| /25 (255.255.255.128) | 128〜255 | NG：R3(192〜255)と重なる |
-| /26 (255.255.255.192) | 128〜191 | OK |
-| /27 (255.255.255.224) | 128〜159 | OK |
-| /28 (255.255.255.240) | 128〜143 | OK |
+| /25 (255.255.255.128) | 128–255 | NG: overlaps R3 (192–255) |
+| /26 (255.255.255.192) | 128–191 | OK |
+| /27 (255.255.255.224) | 128–159 | OK |
+| /28 (255.255.255.240) | 128–143 | OK |
 
-ここでは空き範囲(128〜191)をちょうど使い切る/26(**255.255.255.192**)を使う。A1・B1・R1のマスクを全て255.255.255.192に揃える。
-R1の`/26`とA1・B1の`255.255.255.192`は表記が違うが同じマスク。
+Here we use /26 (**255.255.255.192**), which uses exactly the free range (128–191). Set the masks of A1, B1 and R1 all to 255.255.255.192.
+R1's `/26` and A1/B1's `255.255.255.192` are written differently but are the same mask.
 
 ```
-IPアドレス       120.80.115.132   ...01110011 . 10000100
-サブネットマスク 255.255.255.192  ...11111111 . 11000000
+IP address   120.80.115.132   ...01110011 . 10000100
+Subnet mask  255.255.255.192  ...11111111 . 11000000
 ------------------------------------------------------ AND
-ネットワーク     120.80.115.128   ...01110011 . 10000000
+Network      120.80.115.128   ...01110011 . 10000000
 ```
 
-- ネットワークアドレス：120.80.115.**128**
-- ブロードキャストアドレス：120.80.115.**191**
-- 使用可能なホストアドレス：120.80.115.**129** 〜 120.80.115.**190**
+- Network address: 120.80.115.**128**
+- Broadcast address: 120.80.115.**191**
+- Usable host addresses: 120.80.115.**129** to 120.80.115.**190**
 
-この範囲から、A1(.132)と重複しないアドレスをB1とR1に、互いに重複しないように設定する。
+Give B1 and R1 addresses in this range that don't overlap with A1 (.132) or with each other.
 
-**解答例**
+**Example answer**
 | interface | IP | Mask |
 | --- | --- | --- |
 | A1 | 120.80.115.132 | 255.255.255.192 |
 | B1 | 120.80.115.133 | 255.255.255.192 |
 | R1 | 120.80.115.134 | /26 |
 
-/27や/28でも空き範囲に収まるので正解になる(例：/28なら範囲は128〜143で、使用可能なのは129〜142)。
+/27 or /28 also fit in the free range, so they are correct too (e.g. with /28 the range is 128–143 and usable addresses are 129–142).
 
-### ポイントまとめ
-- ルータは**レイヤ3**の機器で、**インタフェースごとに別々のネットワーク**に属する。
-- 同じルータのインタフェース同士で**ネットワークの範囲を重ねてはいけない**。範囲は**0から**ブロックサイズごとに区切って求める。
-- 固定されたインタフェースの範囲を先に求め、**空いている範囲**の中にネットワークを作る。
-- 通信相手がルータでも、同じネットワークのインタフェースが相手なら**ルーティングの設定は不要**。
+### Key points
+- A router is a **layer 3** device, and **each interface belongs to a different network**.
+- **Network ranges must not overlap** between interfaces of the same router. Find ranges by splitting into blocks **from 0**.
+- First find the ranges of the fixed interfaces, then build your network inside the **free range**.
+- Even if the peer is a router, **no routes are needed** when the peer is an interface in the same network.
 
-関連：[Level3](level3.md)、[TCP/IP(インターネット層)](internet.md)、[ケーブルとネットワーク機器](cables_and_network_equipment.md)
+Related: [Level3](level3.md), [TCP/IP (Internet layer)](internet.md), [Cables and network equipment](cables_and_network_equipment.md)

@@ -1,95 +1,97 @@
+**English** | [日本語](level7_ja.md)
+
 # Level7
 ![image](../assets/level7.png)
 
-## ルータが2台になる
-Level7では、ホストAとホストCの間に**ルータが2台**並んでいる。
+## Two routers
+In Level7, there are **two routers** in a row between host A and host C.
 
 ```
 A ─ (R11) R1 (R12) ─── (R21) R2 (R22) ─ C
 ```
 
-ケーブルで直接繋がっている区間ごとに1つのネットワークになるので、**ネットワークは3つ**必要になる。
+Each section connected directly by a cable is one network, so **three networks** are needed.
 
-| ネットワーク | 繋がっているinterface |
+| Network | Connected interfaces |
 | --- | --- |
-| ① A側 | A1、R11 |
-| ② ルータ間 | R12、R21 |
-| ③ C側 | R22、C1 |
+| ① A side | A1, R11 |
+| ② Between routers | R12, R21 |
+| ③ C side | R22, C1 |
 
-### ルータ同士を繋ぐネットワーク
-②のようにルータ同士だけを繋ぐネットワークには、**2つのinterfaceしかない**。
-必要なホストアドレスは2個だけなので、**/30**(255.255.255.252)がちょうどよい大きさになる。
+### The network between routers
+A network that only connects routers, like ②, has **only two interfaces**.
+Only two host addresses are needed, so **/30** (255.255.255.252) is just the right size.
 
 ```
-/30：ブロックサイズ 256 - 252 = 4
-  例：252〜255
-    252 ネットワークアドレス
-    253 ホスト ← 使える
-    254 ホスト ← 使える
-    255 ブロードキャストアドレス
+/30: block size 256 - 252 = 4
+  e.g. 252–255
+    252 network address
+    253 host  ← usable
+    254 host  ← usable
+    255 broadcast address
 ```
 
-## ルーティングテーブルは中継地点にも必要
-パケットに書かれているのは**最終的な宛先のIPアドレスだけ**で、「どの道を通るか」は書かれていない。
-そのため、パケットを受け取った機器は**1台ずつ自分で「次に誰に渡すか」を決める**。これは端のホストでも、途中のルータでも同じ。
+## Routing tables are needed at relay points too
+A packet only carries **the IP address of its final destination**; it doesn't say "which path to take".
+So every device that receives the packet **decides on its own, one at a time, "who to hand it to next"**. This is the same for end hosts and for routers in between.
 
-- ホストのテーブルが決めるのは「最初の1歩」
-- ルータのテーブルが決めるのは「その次の1歩」
+- A host's table decides "the first step"
+- A router's table decides "the next step"
 
-途中の機器が1台でも「次」を知らないと、パケットはそこで止まってしまう(No forward way)。
+If even one device on the way doesn't know the "next", the packet stops there (No forward way).
 
-### それぞれのルータが知らないネットワーク
-ルータは自分のinterfaceの隣のネットワーク(直接接続されたネットワーク)しか最初から知らない([Level6](level6.md)参照)。
+### Networks each router doesn't know
+A router only knows from the start the networks next to its interfaces (directly connected networks) (see [Level6](level6.md)).
 
-| ルータ | 最初から知っている | 知らない(テーブルに書く) |
+| Router | Knows from the start | Doesn't know (write in the table) |
 | --- | --- | --- |
-| R1 | ① A側、② ルータ間 | **③ C側** |
-| R2 | ② ルータ間、③ C側 | **① A側** |
+| R1 | ① A side, ② between routers | **③ C side** |
+| R2 | ② between routers, ③ C side | **① A side** |
 
-それぞれのルータは、**自分から見て反対側の遠いネットワーク**をテーブルに書く必要がある。
+Each router must write **the distant network on the opposite side** in its table.
 
-### R1とR2が同じネットワークを扱うのは重複ではない
-R1のテーブルには③への経路を書くが、R2も③を(隣として)知っている。これは重複ではなく、**役割が違う**。
+### R1 and R2 both handling the same network is not a duplicate
+R1's table has a route to ③, and R2 also knows ③ (as a neighbor). This is not a duplicate; **their roles differ**.
 
-A → C のパケットの流れ：
-1. **A**：Cは隣にいない → テーブル`default => R11` → **R1に渡す**
-2. **R1**：③は自分の隣にない → テーブル`③ => R21` → **R2に渡す**
-3. **R2**：③は R22 の隣にある → テーブルを見ずに → **Cに渡す**
+Flow of a packet A → C:
+1. **A**: C is not next to it → table `default => R11` → **hand to R1**
+2. **R1**: ③ is not next to it → table `③ => R21` → **hand to R2**
+3. **R2**: ③ is next to R22 → without the table → **hand to C**
 
-R1のテーブルの意味は「③宛ては**R2に任せる**」。R1が決めているのは次の1歩だけで、Cまで届けるのはR2の仕事。
-ルータは**自分のテーブルしか見られない**ので、R2が③を知っていてもR1のテーブルがなければR1はパケットを捨ててしまう。
+R1's line means "**leave** packets for ③ **to R2**". R1 only decides the next step; delivering to C is R2's job.
+A router **can only see its own table**, so even though R2 knows ③, without the line in R1's table R1 would drop the packet.
 
-## 解説
-### 構成を確認する
+## Explanation
+### Check the setup
 | interface | IP | Mask |
 | --- | --- | --- |
-| A1 | **?**(編集可) | **?**(編集可) |
-| R11 | 120.198.14.1 (固定) | **?**(編集可) |
-| R12 | 120.198.14.254 (固定) | **?**(編集可) |
-| R21 | **?**(編集可) | **?**(編集可) |
-| R22 | **?**(編集可) | **?**(編集可) |
-| C1 | **?**(編集可) | **?**(編集可) |
+| A1 | **?** (editable) | **?** (editable) |
+| R11 | 120.198.14.1 (fixed) | **?** (editable) |
+| R12 | 120.198.14.254 (fixed) | **?** (editable) |
+| R21 | **?** (editable) | **?** (editable) |
+| R22 | **?** (editable) | **?** (editable) |
+| C1 | **?** (editable) | **?** (editable) |
 
-ルーティングテーブルは A、C、R1、R2 の全てが編集可能。
+The routing tables of A, C, R1 and R2 are all editable.
 
-### ① ネットワークの範囲を決める
-R11(.1)とR12(.254)は**同じルータR1のinterface**なので、別々のネットワークに入れ、範囲を重ねてはいけない([Level4](level4.md)参照)。
-さらに③も①・②と重ならないように、120.198.14.0〜255を3つに分ける。
+### ① Decide the network ranges
+R11 (.1) and R12 (.254) are **interfaces of the same router R1**, so they must be in different networks whose ranges don't overlap (see [Level4](level4.md)).
+③ must not overlap ① or ② either, so split 120.198.14.0–255 into three.
 
 ```
 0 ──────────── 127   128 ──── 191   192 ...   252 ── 255
-     ① A側 (/25)         ③ C側 (/26)           ② ルータ間 (/30)
+     ① A side (/25)      ③ C side (/26)         ② between routers (/30)
 ```
 
-| ネットワーク | ネットワークアドレス/CIDR | 範囲 | 使用可能なホストアドレス |
+| Network | Network address/CIDR | Range | Usable host addresses |
 | --- | --- | --- | --- |
-| ① A側 | 120.198.14.0/25 | 0〜127 | .1〜.126 |
-| ② ルータ間 | 120.198.14.252/30 | 252〜255 | .253〜.254 |
-| ③ C側 | 120.198.14.128/26 | 128〜191 | .129〜.190 |
+| ① A side | 120.198.14.0/25 | 0–127 | .1–.126 |
+| ② Between routers | 120.198.14.252/30 | 252–255 | .253–.254 |
+| ③ C side | 120.198.14.128/26 | 128–191 | .129–.190 |
 
-R11(.1)は①に、R12(.254)は②に含まれる。
+R11 (.1) is in ①, and R12 (.254) is in ②.
 
-### ② IPアドレスとマスクを設定する
+### ② Set the IP addresses and masks
 | interface | IP | Mask |
 | --- | --- | --- |
 | A1 | 120.198.14.2 | 255.255.255.128 |
@@ -99,61 +101,61 @@ R11(.1)は①に、R12(.254)は②に含まれる。
 | R22 | 120.198.14.129 | 255.255.255.192 |
 | C1 | 120.198.14.130 | 255.255.255.192 |
 
-**IPアドレスの重複に注意**。例えばC1をR11と同じ120.198.14.1にすると、AからCに送ったつもりのパケットがR11に届いてしまい、「Correct IP reached but wrong host」になる。
+**Watch out for duplicate IP addresses.** For example, if C1 is 120.198.14.1, the same as R11, a packet A meant for C reaches R11 instead, and you get "Correct IP reached but wrong host".
 
-### ③ ホストのルートを設定する
-ホストの出口はそれぞれ1つなので、**デフォルトルート**で隣のルータのinterfaceに渡す。
-
-```
-A：default => 120.198.14.1    (R11)
-C：default => 120.198.14.129  (R22)
-```
-
-### ④ ルータのルートを設定する
-それぞれのルータが知らないネットワークへの経路を書く。ゲートウェイは**相手のルータの、自分と繋がっている側のinterface**(②のネットワーク内)にする。
+### ③ Set the hosts' routes
+Each host has only one exit, so use a **default route** to the neighboring router interface.
 
 ```
-R1：120.198.14.128/26 => 120.198.14.253  (R21)
-R2：120.198.14.0/25   => 120.198.14.254  (R12)
+A: default => 120.198.14.1    (R11)
+C: default => 120.198.14.129  (R22)
 ```
 
-ゲートウェイの向きを確認する(どのinterfaceの隣のネットワークに含まれるか)：
-- R1のゲートウェイ120.198.14.253は②(252〜255)に含まれる → **R12側から出す**
-- R2のゲートウェイ120.198.14.254は②(252〜255)に含まれる → **R21側から出す**
+### ④ Set the routers' routes
+Write a route to the network each router doesn't know. The gateway is **the other router's interface on its own side** (inside network ②).
 
-各ルータで知らないネットワークは1つずつしかないので、宛先を`default`にしても通る。
+```
+R1: 120.198.14.128/26 => 120.198.14.253  (R21)
+R2: 120.198.14.0/25   => 120.198.14.254  (R12)
+```
 
-### パケットの流れ(A → C)
-1. Aは宛先120.198.14.130が自分のネットワーク(①)に含まれないので、`default`でR11(120.198.14.1)に渡す。
-2. R1は宛先が①にも②にも含まれないので、テーブルの`120.198.14.128/26`に一致 → R21(120.198.14.253)に渡す。
-3. R2は宛先が③(R22の隣)に含まれるので、R22からCに届ける。
-4. 返事(C → A)も同様に、C → R22 → R2のテーブルでR12へ → R1がR11からAに届ける。
+Check the direction of each gateway (which interface's neighboring network contains it):
+- R1's gateway 120.198.14.253 is in ② (252–255) → **goes out the R12 side**
+- R2's gateway 120.198.14.254 is in ② (252–255) → **goes out the R21 side**
 
-### 別解(画像の設定)
-画像の設定では、R11とR12を両方/25にしている。
+Each router has only one unknown network, so using `default` as the destination also works.
 
-| interface | IP | Mask | ネットワーク |
+### Packet flow (A → C)
+1. The destination 120.198.14.130 is not in A's network (①), so A hands it to R11 (120.198.14.1) via `default`.
+2. The destination is in neither ① nor ②, so R1 matches `120.198.14.128/26` in its table → hands it to R21 (120.198.14.253).
+3. The destination is in ③ (next to R22), so R2 delivers it to C through R22.
+4. The reply (C → A) goes the same way: C → R22 → R2's table to R12 → R1 delivers it to A through R11.
+
+### Alternative (the settings in the image)
+In the image, R11 and R12 are both /25.
+
+| interface | IP | Mask | Network |
 | --- | --- | --- | --- |
-| R11 | 120.198.14.1 | /25 | 120.198.14.0〜127 |
-| R12 | 120.198.14.254 | /25 | 120.198.14.128〜255 |
+| R11 | 120.198.14.1 | /25 | 120.198.14.0–127 |
+| R12 | 120.198.14.254 | /25 | 120.198.14.128–255 |
 
-この場合①と②で120.198.14.0〜255を**全て使い切る**ので、③を120.198.14.xの中に作る余地がない。
-そこで③にはR22・C1が自由に編集できることを利用し、**別のネットワーク122.198.14.0/24**を使っている。
+Here ① and ② **use up all** of 120.198.14.0–255, so there is no room for ③ inside 120.198.14.x.
+So, since R22 and C1 are freely editable, ③ uses **another network, 122.198.14.0/24**.
 
-| 機器 | 宛先 | ゲートウェイ |
+| Device | Destination | Gateway |
 | --- | --- | --- |
 | A | 0.0.0.0/0 | 120.198.14.1 (R11) |
 | R1 | 0.0.0.0/0 | 120.198.14.252 (R21) |
 | R2 | 0.0.0.0/0 | 120.198.14.254 (R12) |
 | C | 0.0.0.0/0 | 122.198.14.252 (R22) |
 
-どちらの解き方でも、**同じルータのinterface同士の範囲が重ならない**こと、**繋がっているinterface同士が同じネットワーク**にあることは守られている。
+Both solutions respect the rules: **ranges of interfaces on the same router don't overlap**, and **connected interfaces are in the same network**.
 
-### ポイントまとめ
-- ケーブルで直接繋がっている**区間ごとに1つのネットワーク**を作る。ルータ2台なら3つ。
-- ルータ同士を繋ぐネットワークは2つのinterfaceしかないので、**/30**がちょうどよい。
-- 同じルータのinterface同士で**ネットワークの範囲を重ねない**。**IPアドレスも重複させない**。
-- パケットには宛先しか書かれていないので、**通る機器が1台ずつ次の渡し先を決める**。中継するルータにもルーティングテーブルが必要。
-- 各ルータは**自分の反対側の遠いネットワーク**への経路を、**相手ルータの自分側のinterface**をゲートウェイにして設定する。
+### Key points
+- Make **one network per section** connected directly by a cable. With two routers, that's three.
+- A network between routers has only two interfaces, so **/30** is just right.
+- **Don't overlap network ranges** between interfaces of the same router. **Don't duplicate IP addresses** either.
+- A packet only carries its destination, so **each device on the way decides the next hop, one at a time**. Relaying routers need routing tables too.
+- Each router needs a route to **the distant network on its opposite side**, with **the other router's interface on its side** as the gateway.
 
-関連：[Level6](level6.md)、[Level4](level4.md)、[TCP/IP(インターネット層)](internet.md)
+Related: [Level6](level6.md), [Level4](level4.md), [TCP/IP (Internet layer)](internet.md)

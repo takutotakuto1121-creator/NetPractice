@@ -1,172 +1,174 @@
+**English** | [日本語](level8_ja.md)
+
 # Level8
 ![image](../assets/level8.png)
 
-## 3方向に繋がるルータ
-Level8では、ルータR2が**3つのinterface**(R21・R22・R23)を持ち、R1・ホストC・ホストDの3方向に繋がっている。
+## A router connected in three directions
+In Level8, router R2 has **three interfaces** (R21, R22, R23) and is connected in three directions: R1, host C and host D.
 
 ```
-インターネット ─(R12) R1 (R13)─── (R21) R2 ┬(R22)─ C
-                                          └(R23)─ D
+Internet ─(R12) R1 (R13)─── (R21) R2 ┬(R22)─ C
+                                     └(R23)─ D
 ```
 
-interfaceが3つになっても、ルータのやることは変わらない。パケットを受け取ったら「**どのinterfaceから送り出すか**」を決めるだけ([Level6](level6.md)参照)。
+Even with three interfaces, what a router does doesn't change. When it receives a packet, it just decides "**which interface to send it out of**" (see [Level6](level6.md)).
 
-1. 宛先がどれかのinterfaceの隣のネットワーク(直接接続されたネットワーク)に含まれる → そのinterfaceから送り出す
-2. どれにも含まれない → ルーティングテーブルを見て、ゲートウェイがいる側のinterfaceから送り出す
+1. The destination is in a network next to one of its interfaces (a directly connected network) → send it out that interface
+2. It is in none of them → look up the routing table and send it out the interface on the gateway's side
 
-| 機器 | 最初から知っている | 知らない(テーブルに書く) |
+| Device | Knows from the start | Doesn't know (write in the table) |
 | --- | --- | --- |
-| R1 | インターネット側、R1-R2間 | **C側、D側** → R2に渡す |
-| R2 | R1-R2間、C側、D側 | **インターネット** → R1に渡す |
-| C、D | 隣のルータのinterface | 全て → `default` |
+| R1 | Internet side, R1-R2 link | **C side, D side** → hand to R2 |
+| R2 | R1-R2 link, C side, D side | **Internet** → hand to R1 |
+| C, D | The neighboring router interface | Everything → `default` |
 
-## Goalを1つずつ一直線にして考える
-Goalが3つあり経路が枝分かれしていると、全体を一度に考えようとして混乱しやすい。
-しかし**1つの通信の中では、ルータは入るinterfaceと出るinterfaceの2つしか使わない**。Goalを1つずつ取り出すと、どれもLevel7と同じ**一直線**になる。
+## Take the goals one at a time, as straight lines
+With three goals and a branching path, trying to think about everything at once is confusing.
+But **within one communication, a router only uses two interfaces: the one in and the one out**. Taking the goals one at a time, each becomes a **straight line**, just like Level7.
 
-**Goal 1：C ↔ D**
+**Goal 1: C ↔ D**
 ```
 C ─ R2 ─ D
 ```
-**Goal 2：C ↔ インターネット**
+**Goal 2: C ↔ Internet**
 ```
-C ─ R2 ─ R1 ─ インターネット
+C ─ R2 ─ R1 ─ Internet
 ```
-**Goal 3：D ↔ インターネット**
+**Goal 3: D ↔ Internet**
 ```
-D ─ R2 ─ R1 ─ インターネット
+D ─ R2 ─ R1 ─ Internet
 ```
 
-進め方
-1. **固定値(編集できない欄)を先に確認**して、守るべき条件を把握する
-2. Goalを1つ選び、一直線に書き出す
-3. **行きと帰り**それぞれで、各機器が「次に誰に渡すか」を確認する
-4. 次のGoalへ進む
+How to proceed:
+1. **Check the fixed values (fields you can't edit) first** to know the conditions you must meet
+2. Pick one goal and write it out as a straight line
+3. For **both the outbound and return** directions, check "who each device hands the packet to next"
+4. Move on to the next goal
 
-1の固定値の確認を飛ばすと、後のGoalで条件に合わず設定をやり直すことになる。
+If you skip step 1, a later goal won't fit the conditions and you'll have to redo your settings.
 
-## IPアドレスの階層構造
-### ネットワークは入れ子になる
-IPアドレスのネットワークは**階層構造**になっている。CIDRの数字が小さいほど範囲が大きく(上の階層)、大きいほど範囲が小さい(下の階層)。下の階層のネットワークは、上の階層のネットワークの中にすっぽり収まる。
-
-```
-0.0.0.0/0 (全て)
- └ 150.17.54.0/26 (0〜63)
-    ├ 150.17.54.0/28  (0〜15)   C側
-    ├ 150.17.54.32/28 (32〜47)  D側
-    └ 150.17.54.60/30 (60〜63)  R1-R2間
-```
-住所の「都道府県 → 市 → 町 → 番地」と同じ。
-
-最初の3オクテットが同じでも、マスクが/24より細かければ**別のネットワーク**になる。ネットワーク部はドット区切りではなく**マスクで決まる**。
+## The hierarchy of IP addresses
+### Networks nest
+IP networks form a **hierarchy**. The smaller the CIDR number, the larger the range (higher level); the larger the number, the smaller the range (lower level). A lower-level network fits entirely inside a higher-level one.
 
 ```
-            150.17.54. の後ろ   ネットワーク部 | ホスト部 (/28)
+0.0.0.0/0 (everything)
+ └ 150.17.54.0/26 (0–63)
+    ├ 150.17.54.0/28  (0–15)   C side
+    ├ 150.17.54.32/28 (32–47)  D side
+    └ 150.17.54.60/30 (60–63)  R1-R2 link
+```
+It's like a postal address: prefecture → city → town → street number.
+
+Even if the first three octets are the same, if the mask is finer than /24, they are **different networks**. The network part is decided **by the mask**, not by the dots.
+
+```
+            after 150.17.54.   network part | host part (/28)
 C1  .2   →                       0000 | 0010
 D1  .34  →                       0010 | 0010
-                                   ↑ ここが違うので別のネットワーク
+                                   ↑ different here, so different networks
 ```
 
-### 経路集約
-遠くの機器は**上の階層だけ知っていればよい**。
-インターネットは「150.17.54.0/26はR1の先」という1行だけで、その中のC側・D側・R1-R2間の全てにパケットを届けられる。中の細かい区分けは、近くにいるR2が最後に見分ける。
+### Route aggregation
+Distant devices **only need to know the higher level**.
+With the single line "150.17.54.0/26 is beyond R1", the Internet can deliver packets to all of the C side, D side and R1-R2 link inside it. The fine division inside is sorted out at the end by R2, which is nearby.
 
-| 誰が | 知っていること | 判断 |
+| Who | What it knows | Decision |
 | --- | --- | --- |
-| インターネット | 0〜63は全てR1の先 | R1に渡す(/26) |
-| R1 | 0〜63は全てR2の先 | R2に渡す(/26) |
-| R2 | 0〜15は右(R22)、32〜47は左(R23) | **ここで初めて細かく分ける**(/28) |
+| Internet | 0–63 is all beyond R1 | Hand to R1 (/26) |
+| R1 | 0–63 is all beyond R2 | Hand to R2 (/26) |
+| R2 | 0–15 is right (R22), 32–47 is left (R23) | **Splits finely only here** (/28) |
 
-このように複数のネットワークを1つの大きな範囲にまとめて経路を書くことを**経路集約**(ルート集約)という。
+Writing a route that groups several networks into one larger range like this is called **route aggregation** (route summarization).
 
-**重なりについての注意**
-- **NG**：同じルータの**interface同士**で範囲が重なる([Level4](level4.md))。どのinterfaceから出すか決められなくなる。
-- **OK**：ルーティングテーブルの宛先が、**複数の小さなネットワークをまとめて含む**。「この辺は全てあっち」という意味になるだけ。
+**A note on overlaps**
+- **NG**: ranges overlap between **interfaces** of the same router ([Level4](level4.md)). The router can't decide which interface to use.
+- **OK**: a routing table destination **contains several smaller networks**. It just means "everything around here is that way".
 
-### ロンゲストマッチ
-R1のテーブルには`150.17.54.0/26`と`0.0.0.0/0`の2行がある。C宛てのパケットはどちらにも一致するが、**範囲が狭い(CIDRの数字が大きい)行が優先**される。これを**ロンゲストマッチ**という。「より詳しく知っている方を信じる」というルール。
+### Longest match
+R1's table has two lines: `150.17.54.0/26` and `0.0.0.0/0`. A packet for C matches both, but **the line with the narrower range (larger CIDR number) wins**. This is called **longest match**: "trust whoever knows in more detail".
 
-## 解説
-### 構成を確認する
+## Explanation
+### Check the setup
 | interface | IP | Mask |
 | --- | --- | --- |
-| R12 | 163.239.250.12 (固定) | 255.255.255.240 (/28) (固定) |
-| R13 | **?**(編集可) | **?**(編集可) |
-| R21 | **?**(編集可) | **?**(編集可) |
-| R22 | **?**(編集可) | **?**(編集可) |
-| R23 | **?**(編集可) | **?**(編集可) |
-| C1 | **?**(編集可) | **?**(編集可) |
-| D1 | **?**(編集可) | 255.255.255.240 (/28) (固定) |
+| R12 | 163.239.250.12 (fixed) | 255.255.255.240 (/28) (fixed) |
+| R13 | **?** (editable) | **?** (editable) |
+| R21 | **?** (editable) | **?** (editable) |
+| R22 | **?** (editable) | **?** (editable) |
+| R23 | **?** (editable) | **?** (editable) |
+| C1 | **?** (editable) | **?** (editable) |
+| D1 | **?** (editable) | 255.255.255.240 (/28) (fixed) |
 
-| 機器 | 宛先 | ゲートウェイ |
+| Device | Destination | Gateway |
 | --- | --- | --- |
-| C | **?**(編集可) | **?**(編集可) |
-| D | **?**(編集可) | **?**(編集可) |
-| R1 (1行目) | **?**(編集可) | **?**(編集可) |
-| R1 (2行目) | 0.0.0.0/0 (固定) | 163.239.250.1 (固定) |
-| R2 | **?**(編集可) | 150.17.54.62 (固定) |
-| Internet | 150.17.54.0/26 (固定) | **?**(編集可) |
+| C | **?** (editable) | **?** (editable) |
+| D | **?** (editable) | **?** (editable) |
+| R1 (line 1) | **?** (editable) | **?** (editable) |
+| R1 (line 2) | 0.0.0.0/0 (fixed) | 163.239.250.1 (fixed) |
+| R2 | **?** (editable) | 150.17.54.62 (fixed) |
+| Internet | 150.17.54.0/26 (fixed) | **?** (editable) |
 
-### 固定値から条件を読み取る
-**① インターネットのルートの宛先が150.17.54.0/26で固定**
+### Read the conditions from the fixed values
+**① The destination of the Internet's route is fixed at 150.17.54.0/26**
 
-インターネットは**150.17.54.0〜63宛てのパケットしか**R1に返さない。
-そのため、C側・D側・R1-R2間のネットワークは**全て150.17.54.0〜63の中**に作る必要がある。範囲外に作ると、帰りの経路がなくなる。
+The Internet returns **only packets for 150.17.54.0–63** to R1.
+So the C side, D side and R1-R2 link networks must **all be inside 150.17.54.0–63**. Outside that range there's no return path.
 
-**② R2のゲートウェイが150.17.54.62で固定**
+**② R2's gateway is fixed at 150.17.54.62**
 
-R2がインターネット宛てのパケットを渡す相手はR1のR13。よって**R13 = 150.17.54.62**と決まる。
+R2 hands packets for the Internet to R1's R13. So **R13 = 150.17.54.62**.
 
-**③ D1のマスクが/28で固定**
+**③ D1's mask is fixed at /28**
 
-D側のネットワークは/28(ブロックサイズ16)になる。
+The D side network is /28 (block size 16).
 
-### 範囲を分ける
-0〜63の中に、重ならないように3つのネットワークを作る。R13(.62)を含むR1-R2間は、interfaceが2つだけなので**/30**にする。
+### Split the range
+Make three non-overlapping networks inside 0–63. The R1-R2 link, which contains R13 (.62), has only two interfaces, so make it **/30**.
 
 ```
 0 ── 15   16 ── 31   32 ── 47   48 ── 59   60 ── 63
- C側/28     (空き)     D側/28     (空き)    R1-R2間/30
+ C side/28  (free)    D side/28  (free)   R1-R2 link/30
 ```
 
-| ネットワーク | ネットワークアドレス/CIDR | 使用可能なホストアドレス |
+| Network | Network address/CIDR | Usable host addresses |
 | --- | --- | --- |
-| C側 | 150.17.54.0/28 | .1〜.14 |
-| D側 | 150.17.54.32/28 | .33〜.46 |
-| R1-R2間 | 150.17.54.60/30 | .61〜.62 |
+| C side | 150.17.54.0/28 | .1–.14 |
+| D side | 150.17.54.32/28 | .33–.46 |
+| R1-R2 link | 150.17.54.60/30 | .61–.62 |
 
-### Goal 1：C ↔ D
+### Goal 1: C ↔ D
 ```
 C ─(R22) R2 (R23)─ D
 ```
-1. **C**：Dは隣にいない → `default => R22` → R2に渡す
-2. **R2**：DはR23の隣にいる → テーブルを見ずにDに届ける
-3. 帰り(D → C)も同様に、`default => R23` → R2 → R22の隣のCに届ける
+1. **C**: D is not next to it → `default => R22` → hand to R2
+2. **R2**: D is next to R23 → deliver to D without the table
+3. The return (D → C) is the same: `default => R23` → R2 → deliver to C, next to R22
 
-R2のテーブルはこのGoalでは使わない。C・Dとも、R2の隣にいるため。
+R2's table isn't used in this goal, because both C and D are next to R2.
 
-### Goal 2：C ↔ インターネット
+### Goal 2: C ↔ Internet
 ```
-C ─(R22) R2 (R21)─(R13) R1 (R12)─ インターネット
+C ─(R22) R2 (R21)─(R13) R1 (R12)─ Internet
 ```
-**行き**
-1. **C**：`default => R22` → R2に渡す
-2. **R2**：インターネットはどのinterfaceの隣にもいない → `default => 150.17.54.62`(R13) → R1に渡す
-3. **R1**：インターネットはR12の隣にいない → 2行目`0.0.0.0/0 => 163.239.250.1`(固定) → R12側から送り出す
+**Outbound**
+1. **C**: `default => R22` → hand to R2
+2. **R2**: the Internet is not next to any interface → `default => 150.17.54.62` (R13) → hand to R1
+3. **R1**: the Internet is not next to R12 → line 2 `0.0.0.0/0 => 163.239.250.1` (fixed) → send out the R12 side
 
-**帰り**
-1. **インターネット**：`150.17.54.0/26 => 163.239.250.12`(R12) → R1に渡す
-2. **R1**：C(150.17.54.2)はどのinterfaceの隣にもいない → 1行目`150.17.54.0/26 => 150.17.54.61`(R21) → R2に渡す(ロンゲストマッチで1行目が優先)
-3. **R2**：CはR22の隣にいる → Cに届ける
+**Return**
+1. **Internet**: `150.17.54.0/26 => 163.239.250.12` (R12) → hand to R1
+2. **R1**: C (150.17.54.2) is not next to any interface → line 1 `150.17.54.0/26 => 150.17.54.61` (R21) → hand to R2 (line 1 wins by longest match)
+3. **R2**: C is next to R22 → deliver to C
 
-### Goal 3：D ↔ インターネット
+### Goal 3: D ↔ Internet
 ```
-D ─(R23) R2 (R21)─(R13) R1 (R12)─ インターネット
+D ─(R23) R2 (R21)─(R13) R1 (R12)─ Internet
 ```
-Goal 2と違うのは最初の1本だけ。
-R1とインターネットのテーブルの宛先`150.17.54.0/26`は0〜63を全て含むので、D(150.17.54.34)も既に含まれている。**ルータとインターネットのテーブルは変更不要**で、D側を0〜63の中に作るだけでよい(経路集約の効果)。
+Only the first link differs from Goal 2.
+The destination `150.17.54.0/26` in R1's and the Internet's tables contains all of 0–63, so D (150.17.54.34) is already included. **The router and Internet tables don't need to change**; just build the D side inside 0–63 (the effect of route aggregation).
 
-### 解答例
+### Example answer
 | interface | IP | Mask |
 | --- | --- | --- |
 | R13 | 150.17.54.62 | 255.255.255.252 |
@@ -176,27 +178,27 @@ R1とインターネットのテーブルの宛先`150.17.54.0/26`は0〜63を�
 | R23 | 150.17.54.33 | /28 |
 | D1 | 150.17.54.34 | 255.255.255.240 |
 
-| 機器 | 宛先 | ゲートウェイ |
+| Device | Destination | Gateway |
 | --- | --- | --- |
 | C | 0.0.0.0/0 | 150.17.54.1 (R22) |
 | D | default | 150.17.54.33 (R23) |
-| R1 (1行目) | 150.17.54.0/26 | 150.17.54.61 (R21) |
-| R1 (2行目) | 0.0.0.0/0 | 163.239.250.1 |
+| R1 (line 1) | 150.17.54.0/26 | 150.17.54.61 (R21) |
+| R1 (line 2) | 0.0.0.0/0 | 163.239.250.1 |
 | R2 | default | 150.17.54.62 (R13) |
 | Internet | 150.17.54.0/26 | 163.239.250.12 (R12) |
 
-### よくあるミス
-- **C側・D側を150.17.54.0〜63の外に作る**(例：.128〜や.192〜、192.168.0.x)：Goal 1は通るが、インターネットからの帰りの経路がなくGoal 2・3が通らない。
-- **R13とR21を別のネットワークにする**(例：R21を165.239.250.61にする)：R2のゲートウェイ150.17.54.62がどのinterfaceの隣にもいなくなり、「No forward way」になる。
-- **ネットワークアドレスをinterfaceに使う**(例：16〜31の範囲でR22を.16にする)：ネットワークアドレスとブロードキャストアドレスは機器に使えない。
-- **IPアドレスの重複**(例：R23とD1を両方.33にする)：同じネットワーク内でIPアドレスを重複させない。
-- **ホストのゲートウェイを更新し忘れる**：ネットワークを作り直したら、ゲートウェイも**隣のルータのinterfaceの新しいIP**に合わせる。
+### Common mistakes
+- **Building the C or D side outside 150.17.54.0–63** (e.g. .128 and up, .192 and up, 192.168.0.x): Goal 1 passes, but there's no return path from the Internet, so Goals 2 and 3 fail.
+- **Putting R13 and R21 in different networks** (e.g. R21 = 165.239.250.61): R2's gateway 150.17.54.62 is no longer next to any interface, and you get "No forward way".
+- **Using a network address on an interface** (e.g. R22 = .16 in the 16–31 block): network and broadcast addresses can't be used on devices.
+- **Duplicate IP addresses** (e.g. both R23 and D1 = .33): don't duplicate IP addresses in the same network.
+- **Forgetting to update a host's gateway**: when you rebuild a network, update the gateway to **the new IP of the neighboring router interface** too.
 
-### ポイントまとめ
-- interfaceが3つ以上あっても、ルータは「隣にいればそのinterfaceから出す、いなければテーブルを見る」を繰り返すだけ。
-- Goalが複数あるときは、**固定値を確認してから、Goalを1つずつ一直線にして**行きと帰りを確認する。
-- IPアドレスのネットワークは**階層構造**。下の階層は上の階層に含まれる。ネットワーク部はマスクで決まる。
-- 遠くの機器は大きな範囲だけ知っていればよい(**経路集約**)。近くのルータが最後に細かく見分ける。
-- 複数の行に一致する場合は、**範囲が狭い行が優先**(**ロンゲストマッチ**)。
+### Key points
+- Even with three or more interfaces, a router just repeats "if it's next to me, send it out that interface; if not, look up the table".
+- With several goals, **check the fixed values first, then take the goals one at a time as straight lines**, checking both directions.
+- IP networks form a **hierarchy**. Lower levels are contained in higher levels. The network part is decided by the mask.
+- Distant devices only need to know the large range (**route aggregation**). The nearby router sorts out the details at the end.
+- When several lines match, **the narrower range wins** (**longest match**).
 
-関連：[Level7](level7.md)、[Level6](level6.md)、[Level4](level4.md)、[TCP/IP(インターネット層)](internet.md)
+Related: [Level7](level7.md), [Level6](level6.md), [Level4](level4.md), [TCP/IP (Internet layer)](internet.md)
