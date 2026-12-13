@@ -1,4 +1,4 @@
-[English](ethernet.md) | **日本語**
+[English](ethernet.md) | **日本語** ・ [README に戻る](../README_ja.md)
 
 # イーサネット
 ## イーサネット

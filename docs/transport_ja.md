@@ -1,4 +1,4 @@
-[English](transport.md) | **日本語**
+[English](transport.md) | **日本語** ・ [README に戻る](../README_ja.md)
 
 # トランスポート層
 ## トランスポート層(レイヤ4)

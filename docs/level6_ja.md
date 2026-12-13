@@ -1,4 +1,4 @@
-[English](level6.md) | **日本語**
+[English](level6.md) | **日本語** ・ [README に戻る](../README_ja.md)
 
 # Level6
 ![image](../assets/level6.png)

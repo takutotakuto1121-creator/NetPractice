@@ -1,4 +1,4 @@
-**English** | [日本語](cables_and_network_equipment_ja.md)
+**English** | [日本語](cables_and_network_equipment_ja.md) · [Back to README](../README.md)
 
 # Cables and Network Equipment
 ## Common network equipment

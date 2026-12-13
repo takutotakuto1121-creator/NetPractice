@@ -1,4 +1,4 @@
-[English](OSI_reference_model.md) | **日本語**
+[English](OSI_reference_model.md) | **日本語** ・ [README に戻る](../README_ja.md)
 
 # OSI参照モデル
 ## プロトコル

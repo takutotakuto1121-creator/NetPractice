@@ -1,4 +1,4 @@
-[English](internet.md) | **日本語**
+[English](internet.md) | **日本語** ・ [README に戻る](../README_ja.md)
 
 # TCP/IP(インターネット層)
 ## OSIとTCP/IP

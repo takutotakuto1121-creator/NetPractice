@@ -1,4 +1,4 @@
-[English](cables_and_network_equipment.md) | **日本語**
+[English](cables_and_network_equipment.md) | **日本語** ・ [README に戻る](../README_ja.md)
 
 # ケーブルとネットワーク機器
 ## 代表的なネットワーク機器

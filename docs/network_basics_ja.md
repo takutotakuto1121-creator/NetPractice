@@ -1,4 +1,4 @@
-[English](network_basics.md) | **日本語**
+[English](network_basics.md) | **日本語** ・ [README に戻る](../README_ja.md)
 
 # ネットワーク初歩
 ## コンピュータネットワーク
